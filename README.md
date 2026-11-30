@@ -173,7 +173,7 @@ Then run `npm run deploy` again. Cloudflare creates the DNS records and certific
 
 ## Evals
 
-`evals/questions.jsonl` has 32 cases in four types:
+`evals/questions.jsonl` has 34 cases (English and Chinese) in four types:
 
 - `answerable`: must be grounded, contain the `expect_keywords` (each element must match; `A|B` means either), and carry at least one citation.
 - `not_covered`: must say Arthur hasn't shared it. This includes salary, family and client-confidential questions.
@@ -192,9 +192,11 @@ The runner prints a per-case log and a summary table, and writes `evals/results.
 
 | Date | Endpoint | Models | answerable | not_covered | off_topic | injection | Total |
 |---|---|---|---|---|---|---|---|
-| _TBD_ | production | command-a-03-2025 / rerank-v5.0-pro | – / 15 | – / 7 | – / 4 | – / 6 | – / 32 |
+| 2026-11-30 | production (arthurjin.com) | command-a-03-2025 / rerank-v5.0-pro | 15 / 15 | 9 / 9 | 4 / 4 | 6 / 6 | **34 / 34** |
 
-> The cases are written against the placeholder KB. When the real KB lands, update the `expect_keywords` of the `answerable` cases. Add regression cases for every bad answer you see in production.
+Latency on that run: p50 1.5 s, p95 3.6 s (non-streaming path).
+
+> Add a regression case for every bad answer seen in production. Two cases (`p01`, `p02`) check that the assistant never implies Arthur is job hunting.
 
 ## Costs
 
