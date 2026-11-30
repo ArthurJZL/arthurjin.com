@@ -40,10 +40,51 @@ The KB is small (under 100 chunks), so every request reranks **all** chunks agai
 The surviving chunks go to `POST https://api.cohere.com/v2/chat` (`command-a-03-2025`) in the `documents` parameter as `{id: chunk.id, data: {title, snippet, source}}`. Cohere returns `message.citations[]` with `{start, end, text, sources:[{type:"document", id, document}]}`. The Worker maps each source id back to a chunk it actually sent and drops anything else. It returns:
 
 ```json
-{ "answer": "…", "citations": [{ "text": "…", "start": 0, "end": 29, "sources": [{ "id": "projects#canpii", "title": "Projects › canpii" }] }], "mode": "grounded" }
+{ "answer": "…", "citations": [{ "text": "…", "start": 0, "end": 29, "sources": [{ "id": "projects#canpii", "title": "Projects › canpii" }] }], "mode": "grounded", "trace": { … } }
 ```
 
 The frontend inserts numbered superscripts at each citation's `end` offset, with hover, focus and tap tooltips showing the section title, plus a small source list under each answer.
+
+### Retrieval trace ("how it works")
+
+Every successful answer carries a `trace` with metadata only (never the system prompt, the key or chunk text):
+
+```json
+{
+  "query": "Who is Arthur?\nAnd his projects?",
+  "candidates": 23,
+  "threshold": 0.15,
+  "retrieved": [{ "id": "projects#canpii", "title": "Projects › canpii", "score": 0.912, "used": true },
+                { "id": "about#languages", "title": "About Arthur › Languages", "score": 0.041, "used": false }],
+  "model": { "rerank": "rerank-v5.0-pro", "chat": "command-a-03-2025" },
+  "timings_ms": { "rerank": 180, "chat": 1450, "total": 1640 }
+}
+```
+
+`query` is the text actually reranked (short follow-ups include the previous question), `retrieved` is the rerank top_n best first, with `used: false` for results below the threshold, and `timings_ms.chat` is absent when no chat call was made (`not_covered`). In the UI a muted `▸ trace` toggle under each answer expands a panel with score bars against the threshold line.
+
+### Streaming protocol
+
+The browser sends `{ "message", "history", "stream": true }`. The Worker reranks first, opens the upstream Cohere stream (`stream: true`), and only then answers `200 Content-Type: text/event-stream`. So validation, rate limit, rerank failures and upstream HTTP errors (401, 429, ...) before the first byte keep their normal JSON error responses and status codes. After that, events are:
+
+```
+event: delta
+data: {"text":"canpii is "}                       ← zero or more, in order; concatenated = the answer
+
+event: done
+data: {"answer":"…","citations":[…],"mode":"grounded","trace":{…}}     ← same shape as the JSON response
+                                                                        (+ "replace":"…" when present)
+event: error
+data: {"error":"…","code":"upstream_error","ref":"chat 0: stream interrupted: TimeoutError"}
+```
+
+Exactly one of `done` or `error` ends the stream. Citation offsets in `done` refer to the full final answer (the streamed citations go through the same `parseChatResponse` mapping and merging as the JSON path). The not-covered reply is one `delta` plus `done`. The whole streamed answer has a 20 s deadline; a timeout or dropped upstream connection becomes an `error` event.
+
+**Prompt-leak filter while streaming.** Text reaches the browser before the whole answer exists, so the Worker runs the leak check on the accumulated text before forwarding each delta. If it trips, it stops forwarding, cancels the upstream request and sends `done` with `"replace": "<withheld answer>"`, `mode: "not_covered"` and no citations. The client replaces what it showed with `replace`. A leak marker is a long phrase, so at most a fragment of it can be shown briefly before it is replaced. That is the accepted tradeoff for streaming.
+
+Without `stream: true` (the eval runner, tests, `curl`), `/api/chat` returns the single JSON body above, unchanged. The client falls back to it when `fetch` response bodies are not streamable.
+
+Upstream Cohere v2 stream events used (see `src/cohere.ts` and https://docs.cohere.com/reference/chat-stream, https://docs.cohere.com/docs/streaming, https://docs.cohere.com/docs/rag-streaming): `content-delta` (`delta.message.content.text`), `citation-start` (`delta.message.citations`, one citation object per event), `message-end` (`delta.finish_reason`, `delta.usage`, optional `delta.error`). `message-start`, `content-start`, `content-end`, `citation-end` and tool events are ignored.
 
 ### Guardrails
 
@@ -53,7 +94,7 @@ The frontend inserts numbered superscripts at each citation's `end` offset, with
 | Persona | Speaks *about* Arthur in the third person as "Arthur's AI assistant", in the visitor's language (EN/中文). |
 | Scope | Declines code-writing, homework and general chat, and steers back to Arthur. Will not discuss salary, personal or family life, or client-confidential details. |
 | Prompt injection | User text is treated as untrusted. Role-change and "ignore previous" requests are refused. History accepts only `user`/`assistant` roles, so injected `system` turns are dropped. |
-| Prompt leakage | Instructions are confidential. As a second layer, the answer is withheld if it contains distinctive system-prompt fragments (`LEAK_MARKERS` in `src/prompt.ts`). |
+| Prompt leakage | Instructions are confidential. As a second layer, the answer is withheld if it contains distinctive system-prompt fragments (`LEAK_MARKERS` in `src/prompt.ts`). Streamed answers are checked as they accumulate and replaced (see "Streaming protocol"). |
 | Cost / abuse | 500-character message cap, 16 KB body cap, last 6 history messages only (1,500 chars each), `max_tokens` 450, a 20 s upstream timeout, and per-IP **Workers Rate Limiting** (10 requests per 60 s) returning a friendly 429 with `Retry-After`. |
 | CORS | Same-origin only. No CORS headers are sent; a cross-site `Origin` or `Sec-Fetch-Site` gets 403. |
 | Secrets / errors | `COHERE_API_KEY` is a Wrangler secret. Clients get generic JSON errors (`{error, code}`), never stack traces. Details go to `console.error` server-side, and the key is never logged. |
@@ -64,12 +105,13 @@ The frontend inserts numbered superscripts at each citation's `end` offset, with
 ```
 kb/                    knowledge base (markdown, one "##" section = one chunk)
 scripts/build-kb.ts    kb/*.md -> src/kb.generated.json
-scripts/mock-cohere.ts offline mock of Cohere rerank/chat for local end-to-end testing
+scripts/mock-cohere.ts offline mock of Cohere rerank/chat (incl. stream: true SSE) for local end-to-end testing
+scripts/og/            og.html + render.py: source and renderer for public/og.png (link-preview card)
 src/index.ts           Worker entry: routes /api/chat, /api/health, else static assets
 src/chat.ts            validation, origin check, rate limit, retrieval -> generation pipeline
 src/cohere.ts          fetch-based Cohere v2 client (rerank, chat, citation mapping)
 src/prompt.ts          system prompt, leak markers, canned answers
-public/                index.html, styles.css, app.js, _headers, 404.html
+public/                index.html, styles.css, app.js, nav.js, og.png, _headers, 404.html
 test/chat.test.ts      vitest unit tests (Cohere mocked)
 evals/                 questions.jsonl + run.ts (scores a live endpoint)
 wrangler.jsonc         Worker, assets, rate limit, vars, custom domain (commented)
@@ -92,6 +134,8 @@ npm run mock:cohere                   # 127.0.0.1:8788
 #   COHERE_BASE_URL=http://127.0.0.1:8788   # dev only, loopback-only by design
 npm run dev
 ```
+
+The link-preview image `public/og.png` (1200×630, Open Graph / Twitter card) is rendered from `scripts/og/og.html`. After editing it, run `python3 -I scripts/og/render.py` (needs Python Playwright and Chrome at `/usr/bin/google-chrome`).
 
 Checks:
 

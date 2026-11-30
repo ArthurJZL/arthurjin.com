@@ -1,12 +1,33 @@
-import { buildChatRequest, chat, CohereError, rerank, type FetchFn } from "./cohere";
+import {
+  buildChatRequest,
+  chat,
+  chatStream,
+  CohereError,
+  rerank,
+  sseEvents,
+  StreamedChat,
+  type FetchFn,
+  type RankedChunk,
+} from "./cohere";
 import { LEAK_MARKERS, notCoveredAnswer, SYSTEM_PROMPT, withheldAnswer } from "./prompt";
-import type { ChatRequestBody, ChatResponseBody, Env, ErrorBody, HistoryTurn, KbChunk } from "./types";
+import type {
+  ChatRequestBody,
+  ChatResponseBody,
+  ChatTrace,
+  Env,
+  ErrorBody,
+  HistoryTurn,
+  KbChunk,
+  StreamDoneBody,
+} from "./types";
 
 export const LIMITS = {
   MAX_MESSAGE_CHARS: 500,
   MAX_HISTORY_TURNS: 6, // most recent messages (user + assistant) forwarded to the model
   MAX_HISTORY_TURN_CHARS: 1500,
   MAX_BODY_BYTES: 16_384,
+  /** Overall deadline for a streamed chat answer (from the upstream request until message-end). */
+  STREAM_TIMEOUT_MS: 20_000,
 };
 
 const JSON_HEADERS: Record<string, string> = {
@@ -63,7 +84,7 @@ export async function parseBody(request: Request): Promise<Parsed> {
   if (!data || typeof data !== "object") {
     return { ok: false, response: error(400, "invalid_body", "Request body must be a JSON object.") };
   }
-  const { message, history } = data as { message?: unknown; history?: unknown };
+  const { message, history, stream } = data as { message?: unknown; history?: unknown; stream?: unknown };
   if (typeof message !== "string" || message.trim().length === 0) {
     return { ok: false, response: error(400, "empty_message", "Please type a question.") };
   }
@@ -93,7 +114,7 @@ export async function parseBody(request: Request): Promise<Parsed> {
     // The model expects the conversation to start with a user turn after the system message.
     while (turns.length && turns[0]!.role !== "user") turns.shift();
   }
-  return { ok: true, value: { message: msg, history: turns } };
+  return { ok: true, value: { message: msg, history: turns, stream: stream === true } };
 }
 
 /** Short follow-ups ("what about there?") are reranked together with the previous user question. */
@@ -111,6 +132,86 @@ export function leaksPrompt(answer: string): boolean {
 export interface ChatDeps {
   fetch: FetchFn;
   chunks: KbChunk[];
+}
+
+const round3 = (n: number) => Math.round(n * 1000) / 1000;
+
+/** Metadata-only retrieval trace: ids, titles, scores, models, timings. Never chunk text or the prompt. */
+export function buildTrace(opts: {
+  query: string;
+  candidates: number;
+  threshold: number;
+  ranked: RankedChunk[];
+  models: { rerank: string; chat: string };
+  rerankMs: number;
+  chatMs?: number;
+  totalMs: number;
+}): ChatTrace {
+  const timings: ChatTrace["timings_ms"] =
+    typeof opts.chatMs === "number"
+      ? { rerank: opts.rerankMs, chat: opts.chatMs, total: opts.totalMs }
+      : { rerank: opts.rerankMs, total: opts.totalMs };
+  return {
+    query: opts.query,
+    candidates: opts.candidates,
+    threshold: opts.threshold,
+    retrieved: opts.ranked.map((r) => ({ id: r.chunk.id, title: r.chunk.title, score: round3(r.score), used: r.used })),
+    model: { ...opts.models },
+    timings_ms: timings,
+  };
+}
+
+/** Maps a pipeline failure to the public error status + body (shared by JSON responses and stream error events). */
+export function failure(e: unknown): { status: number; body: ErrorBody } {
+  if (e instanceof CohereError) {
+    console.error(`cohere ${e.endpoint} failed (status ${e.status}): ${e.message}`);
+    if (e.status === 429) {
+      return { status: 503, body: { error: "The assistant is busy right now. Please try again in a moment.", code: "upstream_busy" } };
+    }
+    // A short reference (endpoint + status + trimmed upstream message) makes failures debuggable
+    // from the browser. Never includes the key or a stack trace.
+    const ref = `${e.endpoint.replace("/v2/", "")} ${e.status}: ${String(e.message).replace(/\s+/g, " ").slice(0, 140)}`;
+    return { status: 502, body: { error: "The assistant couldn't answer right now. Please try again later.", code: "upstream_error", ref } };
+  }
+  console.error("unexpected chat error", (e as Error)?.message);
+  return {
+    status: 500,
+    body: {
+      error: "Something went wrong. Please try again later.",
+      code: "internal_error",
+      ref: String((e as Error)?.message ?? "unknown").slice(0, 140),
+    },
+  };
+}
+
+const SSE_HEADERS: Record<string, string> = {
+  "Content-Type": "text/event-stream; charset=utf-8",
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
+};
+
+export type Emit = (event: "delta" | "done" | "error", data: unknown) => Promise<void>;
+
+/**
+ * Returns a 200 text/event-stream response immediately and runs `run` while the client reads.
+ * Each event is written as soon as it is produced (no buffering). Anything thrown after the
+ * stream started becomes an `error` event with the same {error, code, ref} body as the JSON path.
+ */
+export function sseResponse(run: (emit: Emit) => Promise<void>): Response {
+  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
+  const writer = writable.getWriter();
+  const enc = new TextEncoder();
+  const emit: Emit = (event, data) => writer.write(enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+  void (async () => {
+    try {
+      await run(emit);
+    } catch (e) {
+      await emit("error", failure(e).body).catch(() => {});
+    } finally {
+      await writer.close().catch(() => {});
+    }
+  })();
+  return new Response(readable, { status: 200, headers: SSE_HEADERS });
 }
 
 export async function handleChat(request: Request, env: Env, deps: ChatDeps): Promise<Response> {
@@ -138,58 +239,112 @@ export async function handleChat(request: Request, env: Env, deps: ChatDeps): Pr
 
   const parsed = await parseBody(request);
   if (!parsed.ok) return parsed.response;
-  const { message, history } = parsed.value;
+  const { message, history, stream } = parsed.value;
 
   if (!env.COHERE_API_KEY) {
     console.error("COHERE_API_KEY is not configured");
     return error(503, "not_configured", "The assistant is temporarily unavailable. Please try again later.");
   }
+  const apiKey = env.COHERE_API_KEY;
 
   const chunkById = new Map(deps.chunks.map((c) => [c.id, c]));
+  const models = { rerank: env.COHERE_RERANK_MODEL || "rerank-v5.0-pro", chat: env.COHERE_CHAT_MODEL || "command-a-03-2025" };
+  const threshold = num(env.RERANK_THRESHOLD, 0.15);
+  const query = retrievalQuery(message, history);
+  const t0 = Date.now();
+
+  // Everything up to the first streamed byte can still fail with a normal JSON error response.
   try {
-    const ranked = await rerank(deps.fetch, env.COHERE_API_KEY, {
-      model: env.COHERE_RERANK_MODEL || "rerank-v5.0-pro",
-      query: retrievalQuery(message, history),
+    const ranked = await rerank(deps.fetch, apiKey, {
+      model: models.rerank,
+      query,
       chunks: deps.chunks,
       topN: num(env.RERANK_TOP_N, 5),
-      threshold: num(env.RERANK_THRESHOLD, 0.15),
+      threshold,
     });
+    const rerankMs = Date.now() - t0;
+    const used = ranked.filter((r) => r.used);
+    const trace = (chatMs?: number) =>
+      buildTrace({ query, candidates: deps.chunks.length, threshold, ranked, models, rerankMs, chatMs, totalMs: Date.now() - t0 });
 
-    if (ranked.length === 0) {
+    if (used.length === 0) {
       // Nothing relevant: skip the (more expensive) generation call entirely.
-      return json({ answer: notCoveredAnswer(message), citations: [], mode: "not_covered" });
+      const body: ChatResponseBody = { answer: notCoveredAnswer(message), citations: [], mode: "not_covered", trace: trace() };
+      if (!stream) return json(body);
+      return sseResponse(async (emit) => {
+        await emit("delta", { text: body.answer });
+        await emit("done", body);
+      });
     }
 
     const req = buildChatRequest({
-      model: env.COHERE_CHAT_MODEL || "command-a-03-2025",
+      model: models.chat,
       systemPrompt: SYSTEM_PROMPT,
       history,
       message,
-      chunks: ranked.map((r) => r.chunk),
+      chunks: used.map((r) => r.chunk),
       maxTokens: num(env.MAX_OUTPUT_TOKENS, 450),
     });
-    const result = await chat(deps.fetch, env.COHERE_API_KEY, req, chunkById);
+    const t1 = Date.now();
 
-    if (leaksPrompt(result.answer)) {
-      console.error("blocked answer that echoed the system prompt");
-      return json({ answer: withheldAnswer(message), citations: [], mode: "not_covered" });
-    }
-    return json({ answer: result.answer, citations: result.citations, mode: "grounded" });
-  } catch (e) {
-    if (e instanceof CohereError) {
-      console.error(`cohere ${e.endpoint} failed (status ${e.status}): ${e.message}`);
-      if (e.status === 429) {
-        return error(503, "upstream_busy", "The assistant is busy right now. Please try again in a moment.");
+    if (!stream) {
+      const result = await chat(deps.fetch, apiKey, req, chunkById);
+      if (leaksPrompt(result.answer)) {
+        console.error("blocked answer that echoed the system prompt");
+        return json({ answer: withheldAnswer(message), citations: [], mode: "not_covered", trace: trace(Date.now() - t1) });
       }
-      // A short reference (endpoint + status + trimmed upstream message) makes failures debuggable
-      // from the browser. Never includes the key or a stack trace.
-      const ref = `${e.endpoint.replace("/v2/", "")} ${e.status}: ${String(e.message).replace(/\s+/g, " ").slice(0, 140)}`;
-      return json({ error: "The assistant couldn't answer right now. Please try again later.", code: "upstream_error", ref }, 502);
+      return json({ answer: result.answer, citations: result.citations, mode: "grounded", trace: trace(Date.now() - t1) });
     }
-    console.error("unexpected chat error", (e as Error)?.message);
-    return json(
-      { error: "Something went wrong. Please try again later.", code: "internal_error", ref: String((e as Error)?.message ?? "unknown").slice(0, 140) },
-      500,
-    );
+
+    // Streaming: connect upstream first so HTTP-level failures (401, 429, ...) keep their JSON status codes.
+    const upstream = await chatStream(deps.fetch, apiKey, req, AbortSignal.timeout(LIMITS.STREAM_TIMEOUT_MS));
+    return sseResponse(async (emit) => {
+      const acc = new StreamedChat();
+      const events = sseEvents(upstream);
+      let leaked = false;
+      try {
+        for (;;) {
+          let next: IteratorResult<unknown>;
+          try {
+            next = await events.next();
+          } catch (e) {
+            if (e instanceof CohereError) throw e;
+            // Timeout (AbortSignal) or a dropped upstream connection mid-stream.
+            throw new CohereError(`stream interrupted: ${(e as Error)?.name ?? "unknown"}`, 0, "/v2/chat");
+          }
+          if (next.done) break;
+          const delta = acc.push(next.value as Parameters<StreamedChat["push"]>[0]);
+          if (delta) {
+            // The text is already on its way to the browser, so the leak filter runs on the
+            // accumulated text before each delta is forwarded and stops the stream when it trips.
+            if (leaksPrompt(acc.text())) {
+              leaked = true;
+              break;
+            }
+            await emit("delta", { text: delta });
+          }
+          if (acc.ended) break;
+        }
+      } finally {
+        await events.return(undefined).catch(() => {}); // cancels the upstream read if we stopped early
+      }
+
+      const chatMs = Date.now() - t1;
+      if (leaked || leaksPrompt(acc.text())) {
+        console.error("blocked answer that echoed the system prompt");
+        const withheld = withheldAnswer(message);
+        const done: StreamDoneBody = { answer: withheld, replace: withheld, citations: [], mode: "not_covered", trace: trace(chatMs) };
+        await emit("done", done);
+        return;
+      }
+      const result = acc.result(chunkById);
+      if (!result.answer.trim()) throw new CohereError("empty chat response", 200, "/v2/chat");
+      if (!acc.ended) console.error("chat stream ended without message-end");
+      const done: StreamDoneBody = { answer: result.answer, citations: result.citations, mode: "grounded", trace: trace(chatMs) };
+      await emit("done", done);
+    });
+  } catch (e) {
+    const f = failure(e);
+    return json(f.body, f.status);
   }
 }

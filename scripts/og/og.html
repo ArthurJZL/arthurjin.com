@@ -1,0 +1,88 @@
+<!doctype html>
+<!--
+  Source for public/og.png (1200x630 link-preview card). Not served: render with
+  python3 -I scripts/og/render.py   (Playwright + Chrome, then optimized with Pillow).
+  Mirrors the dark theme of the site: #151619 floor, 40px dot grid, robots on lanes, accent #ee8a65.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #151619; --text: #e8e7e2; --muted: #a2a49f; --faint: #8b8e91; --line: #2c2e33; --grid: #2f3136; --accent: #ee8a65;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "TeX Gyre Pagella", Charter, Georgia, serif;
+    --mono: "SF Mono", Menlo, "DejaVu Sans Mono", ui-monospace, monospace;
+  }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: var(--bg); }
+  body { position: relative; color: var(--text); -webkit-font-smoothing: antialiased; }
+  .dots {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle at center, #34373c 1.3px, transparent 1.8px);
+    background-size: 40px 40px;
+  }
+  canvas {
+    position: absolute; inset: 0; width: 1200px; height: 630px;
+    -webkit-mask-image: linear-gradient(100deg, transparent 30%, #000 66%);
+  }
+  .card { position: absolute; left: 100px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; padding-bottom: 6px; }
+  .eyebrow { margin: 0 0 22px; font: 21px/1.4 var(--mono); color: var(--muted); letter-spacing: 0.01em; }
+  h1 { margin: 0; font: 600 132px/0.98 var(--serif); letter-spacing: -0.03em; }
+  .term { margin-top: 40px; font: 27px/1.55 var(--mono); }
+  .term p { margin: 0; }
+  .cmd { color: var(--faint); }
+  .ps { color: var(--accent); margin-right: 10px; }
+  .tag { color: var(--text); }
+  .arrow { color: var(--accent); }
+  .caret { display: inline-block; width: 0.55em; height: 1.05em; margin-left: 6px; vertical-align: -0.16em; background: var(--accent); }
+  .url { position: absolute; left: 100px; bottom: 50px; font: 20px/1 var(--mono); color: var(--faint); }
+  .url b { color: var(--accent); font-weight: 400; }
+</style>
+</head>
+<body>
+  <div class="dots"></div>
+  <canvas id="c" width="2400" height="1260"></canvas>
+  <div class="card">
+    <h1>Arthur Jin</h1>
+    <div class="term">
+      <p class="cmd"><span class="ps">$</span>whoami</p>
+      <p class="tag">Forward deployed engineer</p>
+      <p class="tag">warehouse robotics <span class="arrow">→</span> LLM agents · Toronto<span class="caret"></span></p>
+    </div>
+  </div>
+  <p class="url"><b>~/</b>arthurjin.com</p>
+<script>
+  const P = 40, c = document.getElementById("c"), ctx = c.getContext("2d");
+  ctx.scale(2, 2);
+  const node = (x, y) => [x * P + P / 2, y * P + P / 2];
+  // Fiducial markers at every other node (as on the site's hero floor).
+  ctx.fillStyle = "#2a2c31";
+  for (let y = 0; y < 16; y += 2) for (let x = (y / 2) % 2; x < 30; x += 2) {
+    const [px, py] = node(x, y); ctx.fillRect(px - 2.5, py - 2.5, 5, 5);
+  }
+  // Robots: trail of nodes, current position (fractional), heading [dx, dy], accent?
+  const bots = [
+    { trail: [[17, 2], [18, 2], [19, 2], [20, 2]], at: [20.6, 2], d: [1, 0], accent: true },
+    { trail: [[26, 4], [26, 5], [26, 6], [26, 7]], at: [26, 7.55], d: [0, 1], accent: false },
+    { trail: [[29, 1], [28, 1], [27, 1]], at: [26.4, 1], d: [-1, 0], accent: false },
+    { trail: [[19, 12], [20, 12], [21, 12], [22, 12], [22, 11]], at: [22, 10.45], d: [0, -1], accent: true },
+    { trail: [[24, 14], [25, 14], [26, 14]], at: [26.5, 14], d: [1, 0], accent: false },
+    { trail: [[23, 5], [22, 5], [21, 5]], at: [20.5, 5], d: [-1, 0], accent: false },
+    { trail: [[29, 10], [28, 10], [28, 9]], at: [28, 8.4], d: [0, -1], accent: false },
+    { trail: [[15, 14], [15, 13]], at: [15, 12.5], d: [0, -1], accent: false },
+  ];
+  for (const b of bots) {
+    const col = b.accent ? "#ee8a65" : "#8b8e91";
+    const [px, py] = node(...b.at);
+    ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.globalAlpha = b.accent ? 0.55 : 0.32;
+    ctx.beginPath();
+    b.trail.forEach(([x, y], k) => { const [nx, ny] = node(x, y); k ? ctx.lineTo(nx, ny) : ctx.moveTo(nx, ny); });
+    ctx.lineTo(px, py); ctx.stroke();
+    const s = 14;
+    ctx.globalAlpha = b.accent ? 0.95 : 0.6; ctx.fillStyle = col;
+    ctx.beginPath(); ctx.roundRect(px - s / 2, py - s / 2, s, s, 3.5); ctx.fill();
+    ctx.globalAlpha = 1; ctx.fillStyle = "#151619";
+    const hx = px + b.d[0] * 3.6, hy = py + b.d[1] * 3.6; ctx.fillRect(hx - 1.75, hy - 1.75, 3.5, 3.5);
+  }
+</script>
+</body>
+</html>

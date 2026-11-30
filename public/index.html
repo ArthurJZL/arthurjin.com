@@ -4,17 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Arthur Jin — Forward deployed engineer</title>
-  <meta name="description" content="Arthur Jin: forward deployed engineer in Toronto working across warehouse robotics and LLM agents. Ask his AI assistant about his experience.">
+  <meta name="description" content="Arthur Jin — forward deployed engineer in Toronto working across warehouse robotics and LLM agents. Ask the site's AI about his work.">
+  <link rel="canonical" href="https://arthurjin.com/">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#151619" media="(prefers-color-scheme: dark)">
-  <meta property="og:title" content="Arthur Jin — Forward deployed engineer">
-  <meta property="og:description" content="Warehouse robotics → LLM agents. Ask my AI about my experience.">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Arthur Jin">
+  <meta property="og:title" content="Arthur Jin">
+  <meta property="og:description" content="Forward deployed engineer in Toronto working across warehouse robotics and LLM agents. Ask the site's AI about his work.">
+  <meta property="og:url" content="https://arthurjin.com/">
+  <meta property="og:image" content="https://arthurjin.com/og.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Arthur Jin — forward deployed engineer · warehouse robotics to LLM agents · Toronto. Dark card with a dot grid and small robots moving along grid lanes.">
+  <meta property="og:locale" content="en_CA">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Arthur Jin">
+  <meta name="twitter:description" content="Forward deployed engineer in Toronto working across warehouse robotics and LLM agents. Ask the site's AI about his work.">
+  <meta name="twitter:image" content="https://arthurjin.com/og.png">
+  <meta name="twitter:image:alt" content="Arthur Jin — forward deployed engineer · warehouse robotics to LLM agents · Toronto.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css?v=20261130b">
-  <script src="/nav.js?v=20261130b" defer></script>
-  <script src="/app.js?v=20261130b" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=20261201">
+  <script src="/nav.js?v=20261201" defer></script>
+  <script src="/app.js?v=20261201" defer></script>
 </head>
 <body>
   <a class="skip" href="#ask">Skip to chat</a>
@@ -64,6 +78,7 @@
             <p class="sec-no" aria-hidden="true">// 02 — ask-ai</p>
             <h2 id="ask-title" tabindex="-1">Ask my AI about my experience</h2>
             <p class="muted small">An assistant that answers only from what I've written about myself, with numbered sources. English or 中文.</p>
+            <p class="muted small hint">Tap <code>trace</code> under an answer to see how it was retrieved.</p>
           </div>
 
           <div id="log" class="log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation">
@@ -98,17 +113,12 @@
       <div class="inner">
         <p class="sec-no" aria-hidden="true">// 03 — projects</p>
         <h2 id="projects-title" class="section-title" tabindex="-1">Projects</h2>
-        <div class="cards">
+        <div class="cards cards-2">
           <article class="card">
             <div class="card-top"><h3>canpii</h3><span class="tag">Open source</span></div>
             <p>Canadian PII recognizers for Microsoft Presidio, so identifiers like provincial health numbers, passports and CRA business numbers can be caught and redacted before text reaches an LLM.</p>
             <p class="stack"><span>Python</span><span>Presidio</span><span>NLP</span></p>
             <a class="card-link" href="https://github.com/ArthurJZL/canpii">github.com/ArthurJZL/canpii <span aria-hidden="true">↗</span></a>
-          </article>
-          <article class="card">
-            <div class="card-top"><h3>rmf-mcp</h3><span class="tag tag-wip">In progress</span></div>
-            <p>An MCP server for Open-RMF robot fleets: lets an LLM agent read fleet and task state and dispatch work through a narrow, auditable tool interface.</p>
-            <p class="stack"><span>MCP</span><span>Open-RMF</span><span>LLM agents</span></p>
           </article>
           <article class="card">
             <div class="card-top"><h3>KEEPER</h3><span class="tag tag-muted">Internal</span></div>

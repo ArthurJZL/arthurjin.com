@@ -9,10 +9,16 @@
  *
  * Rerank = naive token overlap. Chat = quotes the first sentence of the top document with a citation.
  * The response shapes mirror the real v2 API; the *quality* obviously does not.
+ *
+ * Chat with `stream: true` answers as server-sent events in the v2 stream shape (message-start,
+ * content-start, content-delta..., citation-start/end, content-end, message-end), one small text
+ * piece every MOCK_DELAY_MS (default 70ms) so progressive rendering is visible.
  */
 import { createServer } from "node:http";
 
 const PORT = Number(process.env.MOCK_PORT ?? 8788);
+const DELAY_MS = Number(process.env.MOCK_DELAY_MS ?? 70);
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function tokens(s: string): Set<string> {
   const lower = s.toLowerCase();
@@ -65,6 +71,38 @@ function chat(body: any) {
   };
 }
 
+/** Streams the same answer as chat() as Cohere v2 SSE events. */
+async function chatStream(body: any, res: import("node:http").ServerResponse) {
+  const full = chat(body);
+  const text = full.message.content[0]!.text;
+  const citations = full.message.citations;
+  res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" });
+  const send = (e: { type: string; [k: string]: unknown }) => res.write(`event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`);
+  send({ type: "message-start", id: "mock-chat", delta: { message: { role: "assistant" } } });
+  send({ type: "content-start", index: 0, delta: { message: { content: { type: "text", text: "" } } } });
+  const pieces = text.match(/\S+\s*/g) ?? [text];
+  let sent = 0;
+  let cited = 0;
+  for (const p of pieces) {
+    if (res.destroyed) return;
+    await sleep(DELAY_MS);
+    send({ type: "content-delta", index: 0, delta: { message: { content: { text: p } } } });
+    sent += p.length;
+    // Like the real API, a citation arrives once the text it covers has streamed.
+    while (cited < citations.length && citations[cited]!.end <= sent) {
+      send({ type: "citation-start", index: cited, delta: { message: { citations: citations[cited] } } });
+      send({ type: "citation-end", index: cited });
+      cited++;
+    }
+  }
+  send({ type: "content-end", index: 0 });
+  send({
+    type: "message-end",
+    delta: { finish_reason: "COMPLETE", usage: { billed_units: { input_tokens: 1, output_tokens: pieces.length }, tokens: { input_tokens: 1, output_tokens: pieces.length } } },
+  });
+  res.end();
+}
+
 createServer((req, res) => {
   let raw = "";
   req.on("data", (c) => (raw += c));
@@ -79,6 +117,11 @@ createServer((req, res) => {
       body = JSON.parse(raw || "{}");
     } catch {
       res.writeHead(400).end('{"message":"bad json"}');
+      return;
+    }
+    if (req.url === "/v2/chat" && body.stream === true) {
+      console.log(`${req.method} ${req.url} model=${body.model} (stream)`);
+      void chatStream(body, res);
       return;
     }
     const out = req.url === "/v2/rerank" ? rerank(body) : req.url === "/v2/chat" ? chat(body) : null;
