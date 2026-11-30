@@ -5,6 +5,10 @@ canpii is an open-source Python package by Arthur (https://github.com/ArthurJZL/
 
 canpii is published on PyPI (`pip install canpii`).
 
+Recognition from the Presidio project: canpii is listed in Microsoft Presidio's official documentation as a community resource. Arthur's documentation pull request (presidio#2516, "docs: add canpii to community resources") was merged on 2026-11-19 by Presidio co-maintainer Omri Mendels, who had suggested adding canpii to the community list himself. canpii's code is not merged into Presidio; it is a separate package that plugs into it.
+
+Community: another contributor closed her own overlapping Presidio pull request for a Quebec health card (RAMQ) recognizer in favour of canpii, to avoid two overlapping efforts, and then contributed to canpii directly (canpii#10, merged 2026-11-27). Arthur also reported a bug to Presidio (issue #2459): the context word "sin" for Canadian Social Insurance Numbers matches substrings inside words like "business", "using" and "since", which boosts unrelated nine-digit numbers.
+
 How well it works: on a synthetic regression benchmark of 700 labeled Canadian identifiers, stock Presidio finds none of them, while Presidio with canpii reaches 0.776 recall overall. When a context word is present, recall is 1.000 for all five entity types. Precision with context words ranges from 0.71 (bank accounts) to 1.00 (passports and CRA business numbers). The README is explicit that this is a regression benchmark on sentences written for testing, not a real-world accuracy estimate.
 
 Why he built it: enterprises that want to use LLMs in Canada need to detect and redact personal information before data reaches a model, and most PII tooling is US-centric.
@@ -15,7 +19,9 @@ rmf-mcp is Arthur's work-in-progress MCP (Model Context Protocol) server. It exp
 ## KEEPER — internal AI knowledge base (internal, not public)
 KEEPER is an internal knowledge-base pilot Arthur built at Geek+. It takes the Q&A from team meetings, uses a transcription and LLM curation pipeline to turn it into knowledge entries, and keeps a source citation on every entry so answers can be traced back. He pitched it to leadership with a budget and staffing plan and built a bot so engineers can query it from the company's enterprise chat app.
 
-KEEPER is in pilot. It has 25 pilot users and about 500 knowledge entries, and it is accessed about 470 times a week on average. The code and data are internal to Geek+, so they aren't public.
+How it's built: KEEPER is a monorepo with a React web client, a stateless cloud transcription service that never stores audio and has a swappable backend, a curator pipeline that chunks, extracts, classifies, deduplicates and enriches the Q&A, and a multi-tenant knowledge-base API for search, retrieval-augmented answers, ingestion, human review and cross-team reading. Data lives in PostgreSQL with pgvector for vector search, with row-level security policies separating teams. A golden-set evaluation harness measures top-1 retrieval accuracy, citation correctness and latency, and every pull request must pass lint, tests and the eval checks before it can merge.
+
+KEEPER is in pilot with two teams (System Engineering and System Consulting). It has 25 pilot users and about 500 knowledge entries, and it is accessed about 470 times a week on average. The code and data are internal to Geek+, so they aren't public.
 
 ## This website and chatbot
 This site's assistant is itself one of Arthur's projects. It answers questions about him using retrieval over a curated knowledge base: Cohere Rerank selects the relevant sections, and Cohere Command generates an answer grounded in those sections, with citations. Guardrails keep it on topic, it declines when something isn't covered, and an evaluation set measures accuracy and refusal behavior.

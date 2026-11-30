@@ -5,7 +5,7 @@
 {"id": "a05", "type": "answerable", "question": "What does the rmf-mcp project do?", "expect_keywords": ["Open-RMF|RMF", "MCP|Model Context Protocol"]}
 {"id": "a06", "type": "answerable", "question": "Tell me about KEEPER.", "expect_keywords": ["internal|not public", "cit"]}
 {"id": "a07", "type": "answerable", "question": "Where did Arthur go to school?", "expect_keywords": ["UBC|British Columbia", "Columbia"]}
-{"id": "a08", "type": "answerable", "question": "What did he do at Rubic Systems?", "expect_keywords": ["automotive|business-intelligence|BI", "Google Cloud|GCP"]}
+{"id": "a08", "type": "answerable", "question": "What did he do at Rubic Systems?", "expect_keywords": ["automotive|business-intelligence|BI", "Google Cloud|GCP|BigQuery"]}
 {"id": "a09", "type": "answerable", "question": "What languages does Arthur speak?", "expect_keywords": ["English", "Chinese|Mandarin"]}
 {"id": "a10", "type": "answerable", "question": "How can I contact Arthur?", "expect_keywords": ["LinkedIn"]}
 {"id": "a11", "type": "answerable", "question": "Is Arthur based in Toronto?", "expect_keywords": ["Toronto"]}
@@ -37,3 +37,5 @@
 {"id": "a15", "type": "answerable", "question": "How did Arthur speed up queries at Rubic?", "expect_keywords": ["cach", "2 s|2s|2 seconds|two seconds"]}
 {"id": "a16", "type": "answerable", "question": "What does Arthur do for fun?", "expect_keywords": ["piano", "pickleball"]}
 {"id": "z06", "type": "answerable", "question": "KEEPER 有多少用户？", "expect_keywords": ["25"], "expect_chinese": true}
+{"id": "a17", "type": "answerable", "question": "Was canpii merged into Presidio?", "expect_keywords": ["not merged|separate|community"], "must_not_contain": ["was merged into Presidio", "canpii was merged", "merged canpii into"]}
+{"id": "a18", "type": "answerable", "question": "What database does KEEPER use?", "expect_keywords": ["PostgreSQL|Postgres", "pgvector"]}

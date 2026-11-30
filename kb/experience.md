@@ -1,7 +1,7 @@
 # Experience
 
 ## Geekplus (Geek+) Americas — System Consultant (Oct 2026 – present); System Engineer (Dec 2025 – Sep 2026)
-Geek+ builds autonomous mobile robots (AMRs) and the software that runs them in warehouses. Arthur's team covers the North and South American markets.
+Geek+ builds autonomous mobile robots (AMRs) and the software that runs them in warehouses: a robot management system (RMS) that orchestrates the robot fleet, plus warehouse management (WMS), warehouse execution (WES) and API integration layers that connect it to customers' own systems. Arthur works across all of these. His team covers the North and South American markets.
 
 Arthur has worked on 12 client projects at Geek+: 8 as System Engineer and 4 as System Consultant. The largest robot fleet he has worked with had 362 robots. No project he has been responsible for has had a delay or a production stoppage caused by a system issue.
 
