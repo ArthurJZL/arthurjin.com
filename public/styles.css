@@ -333,7 +333,7 @@ h1 {
 }
 .sources li { display: flex; gap: 8px; }
 .sources li + li { margin-top: 2px; }
-.sources b { font: 600 0.72rem/1.65 var(--mono); color: var(--accent); }
+.sources b { white-space: nowrap; flex-shrink: 0; font: 600 0.72rem/1.65 var(--mono); color: var(--accent); }
 .sources b::before { content: "["; color: var(--faint); font-weight: 400; }
 .sources b::after { content: "]"; color: var(--faint); font-weight: 400; }
 
