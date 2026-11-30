@@ -16,4 +16,7 @@ LinkedIn: https://www.linkedin.com/in/arthur-jin
 GitHub: https://github.com/ArthurJZL
 
 ## What is Arthur interested in outside his core work?
-He's interested in embodied AI and robotics, where his fleet-orchestration experience is directly relevant. He's also interested in agent architecture: multi-agent design, tool use, and making LLM pipelines efficient. And he follows finance and markets.
+Professionally, he's interested in embodied AI and robotics, where his fleet-orchestration experience is directly relevant. He's also interested in agent architecture: multi-agent design, tool use, and making LLM pipelines efficient. He follows finance and markets too.
+
+## What does Arthur do for fun?
+Arthur plays the piano, plays pickleball and loves reading. He's currently rereading Dune.

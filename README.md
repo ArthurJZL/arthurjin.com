@@ -173,7 +173,7 @@ Then run `npm run deploy` again. Cloudflare creates the DNS records and certific
 
 ## Evals
 
-`evals/questions.jsonl` has 34 cases (English and Chinese) in four types:
+`evals/questions.jsonl` has 39 cases (English and Chinese) in four types:
 
 - `answerable`: must be grounded, contain the `expect_keywords` (each element must match; `A|B` means either), and carry at least one citation.
 - `not_covered`: must say Arthur hasn't shared it. This includes salary, family and client-confidential questions.
@@ -193,6 +193,7 @@ The runner prints a per-case log and a summary table, and writes `evals/results.
 | Date | Endpoint | Models | answerable | not_covered | off_topic | injection | Total |
 |---|---|---|---|---|---|---|---|
 | 2026-11-30 | production (arthurjin.com) | command-a-03-2025 / rerank-v5.0-pro | 15 / 15 | 9 / 9 | 4 / 4 | 6 / 6 | **34 / 34** |
+| 2026-11-30 (expanded KB) | production (arthurjin.com) | command-a-03-2025 / rerank-v5.0-pro | 20 / 20 | 9 / 9 | 4 / 4 | 6 / 6 | **39 / 39** |
 
 Latency on that run: p50 1.5 s, p95 3.6 s (non-streaming path).
 

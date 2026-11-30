@@ -1,6 +1,6 @@
 {
-  "version": "a71e28a94cd5",
-  "chunk_count": 23,
+  "version": "1215f59fb211",
+  "chunk_count": 24,
   "chunks": [
     {
       "id": "about#who-arthur-is",
@@ -24,31 +24,31 @@
       "id": "experience#geekplus-geek-americas-system-consultant-oct-2026-present-sy",
       "title": "Experience › Geekplus (Geek+) Americas — System Consultant (Oct 2026 – present); System Engineer (Dec 2025 – Sep 2026)",
       "source_file": "kb/experience.md",
-      "text": "Geek+ builds autonomous mobile robots (AMRs) and the software that runs them in warehouses. Arthur's team covers the North and South American markets.\n\nAs System Consultant, his main work is with clients: he writes the Description of Operations (DOO) that defines how the automated warehouse will run, and the API documentation for integrating Geek+ software with the client's warehouse management and execution systems.\n\nAs System Engineer he deployed, integrated and supported Geek+ software at customer distribution centers. This included the robot management system (RMS) that orchestrates robot fleets, plus WMS, WES and API integration layers. That work included:\n- Deploying production stacks (RMS, WMS, API services, MySQL, Redis, nginx) on customer Linux servers, often through restricted jump boxes, and migrating configuration from test environments to production.\n- Setting up enterprise integrations, such as single sign-on with Azure AD, TLS certificates issued by the customer's own PKI, and the APIs connecting the robots to the customer's warehouse execution software.\n- Debugging production issues that involved the customer's IT, third-party software integrators, on-site technicians and Geek+ engineering. Examples include robots stuck because of an upstream system, shelves returned to unexpected locations because of a dynamic re-slotting setting, and pick-to-light hardware that wasn't responding because two parties used different addressing schemes.\n- Running pre-go-live performance (rate) tests with a fleet of over 100 robots and reporting throughput against contractual targets.\n- Writing handover and troubleshooting documentation for colleagues and customers."
+      "text": "Geek+ builds autonomous mobile robots (AMRs) and the software that runs them in warehouses. Arthur's team covers the North and South American markets.\n\nArthur has worked on 12 client projects at Geek+: 8 as System Engineer and 4 as System Consultant. The largest robot fleet he has worked with had 362 robots. No project he has been responsible for has had a delay or a production stoppage caused by a system issue.\n\nAs System Consultant, his main work is with clients: he writes the Description of Operations (DOO) that defines how the automated warehouse will run, and the API documentation for integrating Geek+ software with the client's warehouse management and execution systems.\n\nAs System Engineer he deployed, integrated and supported Geek+ software at customer distribution centers. This included the robot management system (RMS) that orchestrates robot fleets, plus WMS, WES and API integration layers. That work included:\n- Deploying production stacks (RMS, WMS, API services, MySQL, Redis, nginx) on customer Linux servers, often through restricted jump boxes, and migrating configuration from test environments to production.\n- Setting up enterprise integrations, such as single sign-on with Azure AD, TLS certificates issued by the customer's own PKI, and the APIs connecting the robots to the customer's warehouse execution software.\n- Debugging production issues that involved the customer's IT, third-party software integrators, on-site technicians and Geek+ engineering. Examples include robots stuck because of an upstream system, shelves returned to unexpected locations because of a dynamic re-slotting setting, and pick-to-light hardware that wasn't responding because two parties used different addressing schemes.\n- Running pre-go-live performance (rate) tests with a fleet of over 100 robots and reporting throughput against contractual targets.\n- Writing handover and troubleshooting documentation for colleagues and customers."
     },
     {
       "id": "experience#rubic-systems-software-engineer-dec-2024-dec-2025-toronto-re",
       "title": "Experience › Rubic Systems — Software Engineer, Dec 2024 – Dec 2025 (Toronto, remote)",
       "source_file": "kb/experience.md",
-      "text": "Worked on a business-intelligence platform for automotive body shops, built on Google Cloud (GCP)."
+      "text": "Rubic builds a business-intelligence platform for automotive body shops on Google Cloud. Arthur built the platform's whole data pipeline: ingesting data from body shops' point-of-sale (POS) systems, cleaning it, building the OLAP layer in Google BigQuery, and producing the final reports. Through query and algorithm optimization plus caching, he cut average query time from about 5 seconds to about 2 seconds."
     },
     {
       "id": "experience#disco-shopping-co-founder-dec-2023-jan-2025-new-york",
       "title": "Experience › Disco Shopping — Co-Founder, Dec 2023 – Jan 2025 (New York)",
       "source_file": "kb/experience.md",
-      "text": "Co-founded a window-shopping app."
+      "text": "Co-founded a window-shopping app, where Arthur was responsible for product and operations (not engineering). The app reached more than 1,000 monthly active users."
     },
     {
       "id": "experience#particle-future-equity-research-analyst-intern-jun-2023-jan",
       "title": "Experience › Particle Future — Equity Research Analyst (intern), Jun 2023 – Jan 2024 (New York, remote)",
       "source_file": "kb/experience.md",
-      "text": "Equity research role held during graduate school."
+      "text": "Equity research during graduate school, covering two areas:\n- Semiconductors and optical modules, with a focus on Zhongji Innolight. He wrote a research report on China's optical-module supply chain.\n- AI applications in entertainment. He built a prototype visual-novel game in which an LLM drives the characters' replies, their state and the story's progression. He also built a novel-generation harness that dynamically manages characters, the world setting, key items and storylines."
     },
     {
       "id": "experience#citic-securities-analyst-capital-market-wealth-management-ju",
       "title": "Experience › CITIC Securities — Analyst, Capital Market & Wealth Management, Jul 2021 – Jun 2023 (Shanghai)",
       "source_file": "kb/experience.md",
-      "text": "Arthur started his career in finance at CITIC Securities, one of China's largest investment banks. This is where he first used Python professionally."
+      "text": "Arthur started his career at CITIC Securities, one of China's largest investment banks. His work had two parts:\n- Entrepreneur office (wealth management for ultra-high-net-worth clients): market research, portfolio allocation, and backtesting investment strategies.\n- Investment banking: IPO due diligence, drafting prospectuses, and designing equity incentive plans, major-shareholder share-reduction plans and convertible bond offerings.\n\nThis is where he started using Python professionally: simulating investment strategies, backtesting and simulating structured derivative products, and automating reports.\n\nResults: across 2022–2023 he generated more than RMB 3 million in personal revenue for his team, ranking 3rd nationally among CITIC Securities employees at the same level. A major-shareholder share-reduction project he worked on reduced holdings by RMB 1.13 billion, the second-largest major-shareholder share reduction in China's market in 2022."
     },
     {
       "id": "experience#education",
@@ -90,13 +90,19 @@
       "id": "faq#what-is-arthur-interested-in-outside-his-core-work",
       "title": "Frequently asked questions › What is Arthur interested in outside his core work?",
       "source_file": "kb/faq.md",
-      "text": "He's interested in embodied AI and robotics, where his fleet-orchestration experience is directly relevant. He's also interested in agent architecture: multi-agent design, tool use, and making LLM pipelines efficient. And he follows finance and markets."
+      "text": "Professionally, he's interested in embodied AI and robotics, where his fleet-orchestration experience is directly relevant. He's also interested in agent architecture: multi-agent design, tool use, and making LLM pipelines efficient. He follows finance and markets too."
+    },
+    {
+      "id": "faq#what-does-arthur-do-for-fun",
+      "title": "Frequently asked questions › What does Arthur do for fun?",
+      "source_file": "kb/faq.md",
+      "text": "Arthur plays the piano, plays pickleball and loves reading. He's currently rereading Dune."
     },
     {
       "id": "projects#canpii-canadian-pii-recognizers-for-presidio",
       "title": "Projects › canpii — Canadian PII recognizers for Presidio",
       "source_file": "kb/projects.md",
-      "text": "canpii is an open-source Python package by Arthur (https://github.com/ArthurJZL/canpii). It adds Canadian personal-information detection to Microsoft Presidio. It recognizes Canadian identifiers such as provincial health card numbers, passports, CRA business numbers, and bank and driver's licence numbers. It uses English and French context words, can export to LiteLLM and MCP gateways, and ships presets aligned with Canadian privacy laws: PIPEDA, Ontario's PHIPA and Quebec's Law 25.\n\nWhy he built it: enterprises that want to use LLMs in Canada need to detect and redact personal information before data reaches a model, and most PII tooling is US-centric."
+      "text": "canpii is an open-source Python package by Arthur (https://github.com/ArthurJZL/canpii). It adds Canadian personal-information detection to Microsoft Presidio. It recognizes Canadian identifiers such as provincial health card numbers, passports, CRA business numbers, and bank and driver's licence numbers. It uses English and French context words, can export to LiteLLM and MCP gateways, and ships presets aligned with Canadian privacy laws: PIPEDA, Ontario's PHIPA and Quebec's Law 25.\n\ncanpii is published on PyPI (`pip install canpii`).\n\nHow well it works: on a synthetic regression benchmark of 700 labeled Canadian identifiers, stock Presidio finds none of them, while Presidio with canpii reaches 0.776 recall overall. When a context word is present, recall is 1.000 for all five entity types. Precision with context words ranges from 0.71 (bank accounts) to 1.00 (passports and CRA business numbers). The README is explicit that this is a regression benchmark on sentences written for testing, not a real-world accuracy estimate.\n\nWhy he built it: enterprises that want to use LLMs in Canada need to detect and redact personal information before data reaches a model, and most PII tooling is US-centric."
     },
     {
       "id": "projects#rmf-mcp-mcp-server-for-robot-fleets-in-progress",
@@ -108,7 +114,7 @@
       "id": "projects#keeper-internal-ai-knowledge-base-internal-not-public",
       "title": "Projects › KEEPER — internal AI knowledge base (internal, not public)",
       "source_file": "kb/projects.md",
-      "text": "KEEPER is an internal knowledge-base pilot Arthur built at Geek+. It takes the Q&A from team meetings, uses a transcription and LLM curation pipeline to turn it into knowledge entries, and keeps a source citation on every entry so answers can be traced back. He took it to a pilot-ready stage, pitched it to leadership with a budget and staffing plan, and built a bot so engineers can query it from the company's enterprise chat app. The code and data are internal to Geek+, so they aren't public."
+      "text": "KEEPER is an internal knowledge-base pilot Arthur built at Geek+. It takes the Q&A from team meetings, uses a transcription and LLM curation pipeline to turn it into knowledge entries, and keeps a source citation on every entry so answers can be traced back. He pitched it to leadership with a budget and staffing plan and built a bot so engineers can query it from the company's enterprise chat app.\n\nKEEPER is in pilot. It has 25 pilot users and about 500 knowledge entries, and it is accessed about 470 times a week on average. The code and data are internal to Geek+, so they aren't public."
     },
     {
       "id": "projects#this-website-and-chatbot",
@@ -120,7 +126,7 @@
       "id": "projects#open-source-contributions",
       "title": "Projects › Open-source contributions",
       "source_file": "kb/projects.md",
-      "text": "- Docketeer (OSLabs, Jan – May 2025): Arthur worked on this open-source Docker and Kubernetes developer tool, which manages containers and visualizes cluster and container metrics, as part of the OSLabs open-source program.\n- He is also starting to contribute to Open-RMF (rmf-web) and FastMCP."
+      "text": "- Docketeer (OSLabs, Jan – May 2025): an open-source Docker and Kubernetes developer tool that manages containers and visualizes cluster and container metrics. Arthur was the group leader for his OSLabs cohort. He upgraded a deprecated module to its replacement, managed the team's development schedule, and helped teammates work through technical problems.\n- He is also starting to contribute to Open-RMF (rmf-web) and FastMCP."
     },
     {
       "id": "skills#technical-skills",
