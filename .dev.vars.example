@@ -1,0 +1,3 @@
+# Copy to .dev.vars (gitignored) for `npm run dev`.
+# Get a key at https://dashboard.cohere.com/api-keys
+COHERE_API_KEY=your-cohere-api-key-here

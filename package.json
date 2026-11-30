@@ -1,0 +1,27 @@
+{
+  "name": "arthurjin-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal site for Arthur Jin with a grounded 'ask my AI' chatbot (Cohere Rerank + Command, Cloudflare Workers).",
+  "type": "module",
+  "scripts": {
+    "build:kb": "tsx scripts/build-kb.ts",
+    "predev": "npm run build:kb",
+    "dev": "wrangler dev",
+    "predeploy": "npm run build:kb && npm run typecheck && npm test",
+    "deploy": "wrangler deploy",
+    "eval": "tsx evals/run.ts",
+    "mock:cohere": "tsx scripts/mock-cohere.ts",
+    "typecheck": "tsc --noEmit",
+    "pretest": "npm run build:kb",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261116.1",
+    "@types/node": "^22.10.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.0",
+    "wrangler": "^4.162.0"
+  }
+}

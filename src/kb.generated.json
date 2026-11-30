@@ -1,0 +1,144 @@
+{
+  "version": "a71e28a94cd5",
+  "chunk_count": 23,
+  "chunks": [
+    {
+      "id": "about#who-arthur-is",
+      "title": "About Arthur › Who Arthur is",
+      "source_file": "kb/about.md",
+      "text": "Arthur Jin (full name Zhengliang Jin, he/him) is based in Toronto, Canada. He is a System Consultant at Geekplus (Geek+) Americas, a warehouse robotics company, on a team that covers the North and South American markets. His work is forward deployed engineering in practice: he works directly with enterprise customers to integrate Geek+'s robot fleet and warehouse software into their operations and get it running in production.\n\nOutside his day job, Arthur builds LLM and agent tooling: MCP servers, retrieval with citations, and privacy tooling for enterprise AI."
+    },
+    {
+      "id": "about#background-in-one-paragraph",
+      "title": "About Arthur › Background in one paragraph",
+      "source_file": "kb/about.md",
+      "text": "Arthur's path is unusual. He studied finance at UBC Sauder and started his career in Shanghai as an analyst at CITIC Securities, where he first used Python professionally. He then earned a Master's in Enterprise Risk Management at Columbia University. Around Columbia he moved into technology: he did equity research, co-founded a consumer app, built an open-source developer tool, and worked as a software engineer on a business-intelligence platform. He then joined Geek+ to deploy robotics systems with clients across the Americas."
+    },
+    {
+      "id": "about#languages",
+      "title": "About Arthur › Languages",
+      "source_file": "kb/about.md",
+      "text": "Arthur is fluent in English and Mandarin Chinese and often works across both, including bridging technical and non-technical audiences."
+    },
+    {
+      "id": "experience#geekplus-geek-americas-system-consultant-oct-2026-present-sy",
+      "title": "Experience › Geekplus (Geek+) Americas — System Consultant (Oct 2026 – present); System Engineer (Dec 2025 – Sep 2026)",
+      "source_file": "kb/experience.md",
+      "text": "Geek+ builds autonomous mobile robots (AMRs) and the software that runs them in warehouses. Arthur's team covers the North and South American markets.\n\nAs System Consultant, his main work is with clients: he writes the Description of Operations (DOO) that defines how the automated warehouse will run, and the API documentation for integrating Geek+ software with the client's warehouse management and execution systems.\n\nAs System Engineer he deployed, integrated and supported Geek+ software at customer distribution centers. This included the robot management system (RMS) that orchestrates robot fleets, plus WMS, WES and API integration layers. That work included:\n- Deploying production stacks (RMS, WMS, API services, MySQL, Redis, nginx) on customer Linux servers, often through restricted jump boxes, and migrating configuration from test environments to production.\n- Setting up enterprise integrations, such as single sign-on with Azure AD, TLS certificates issued by the customer's own PKI, and the APIs connecting the robots to the customer's warehouse execution software.\n- Debugging production issues that involved the customer's IT, third-party software integrators, on-site technicians and Geek+ engineering. Examples include robots stuck because of an upstream system, shelves returned to unexpected locations because of a dynamic re-slotting setting, and pick-to-light hardware that wasn't responding because two parties used different addressing schemes.\n- Running pre-go-live performance (rate) tests with a fleet of over 100 robots and reporting throughput against contractual targets.\n- Writing handover and troubleshooting documentation for colleagues and customers."
+    },
+    {
+      "id": "experience#rubic-systems-software-engineer-dec-2024-dec-2025-toronto-re",
+      "title": "Experience › Rubic Systems — Software Engineer, Dec 2024 – Dec 2025 (Toronto, remote)",
+      "source_file": "kb/experience.md",
+      "text": "Worked on a business-intelligence platform for automotive body shops, built on Google Cloud (GCP)."
+    },
+    {
+      "id": "experience#disco-shopping-co-founder-dec-2023-jan-2025-new-york",
+      "title": "Experience › Disco Shopping — Co-Founder, Dec 2023 – Jan 2025 (New York)",
+      "source_file": "kb/experience.md",
+      "text": "Co-founded a window-shopping app."
+    },
+    {
+      "id": "experience#particle-future-equity-research-analyst-intern-jun-2023-jan",
+      "title": "Experience › Particle Future — Equity Research Analyst (intern), Jun 2023 – Jan 2024 (New York, remote)",
+      "source_file": "kb/experience.md",
+      "text": "Equity research role held during graduate school."
+    },
+    {
+      "id": "experience#citic-securities-analyst-capital-market-wealth-management-ju",
+      "title": "Experience › CITIC Securities — Analyst, Capital Market & Wealth Management, Jul 2021 – Jun 2023 (Shanghai)",
+      "source_file": "kb/experience.md",
+      "text": "Arthur started his career in finance at CITIC Securities, one of China's largest investment banks. This is where he first used Python professionally."
+    },
+    {
+      "id": "experience#education",
+      "title": "Experience › Education",
+      "source_file": "kb/experience.md",
+      "text": "- Columbia University — M.S. in Enterprise Risk Management (Sep 2023 – Dec 2024)\n- University of British Columbia, Sauder School of Business — B.Com. in Finance (2017 – 2021)"
+    },
+    {
+      "id": "experience#certifications",
+      "title": "Experience › Certifications",
+      "source_file": "kb/experience.md",
+      "text": "- CFA Level II (2019)\n- Bloomberg Market Concepts (2019)"
+    },
+    {
+      "id": "faq#what-kind-of-work-does-arthur-find-most-interesting",
+      "title": "Frequently asked questions › What kind of work does Arthur find most interesting?",
+      "source_file": "kb/faq.md",
+      "text": "Arthur likes the work that sits between a product and a real customer environment: figuring out how a system has to fit into a customer's operations, data, security and existing software, and then making it work in production. He sees the same challenge in enterprise AI. The hardest part of adopting LLMs is often not the model. It's integration, data, security and trust inside each customer's environment."
+    },
+    {
+      "id": "faq#how-does-a-finance-background-fit-with-engineering",
+      "title": "Frequently asked questions › How does a finance background fit with engineering?",
+      "source_file": "kb/faq.md",
+      "text": "Arthur has worked in both worlds. Finance and risk management trained him to think about what can go wrong and to explain trade-offs to decision makers. Software and on-site deployment gave him hands-on engineering experience. Enterprise customers, especially in regulated industries like financial services, need both."
+    },
+    {
+      "id": "faq#what-is-arthur-proudest-of",
+      "title": "Frequently asked questions › What is Arthur proudest of?",
+      "source_file": "kb/faq.md",
+      "text": "Two examples he gives:\n- Bringing a warehouse system live in a new customer data center. He deployed the full stack on bare servers through a restricted jump box, migrated configuration from the test environment, and had all services healthy the same night.\n- Solving a pick-to-light problem that three parties each thought was someone else's. He deployed a temporary diagnostic driver and found that the hardware had been addressed differently from what the integrator's software expected. He then got everyone aligned on one scheme, and the lights worked the same day."
+    },
+    {
+      "id": "faq#how-can-i-contact-arthur",
+      "title": "Frequently asked questions › How can I contact Arthur?",
+      "source_file": "kb/faq.md",
+      "text": "LinkedIn: https://www.linkedin.com/in/arthur-jin\nGitHub: https://github.com/ArthurJZL"
+    },
+    {
+      "id": "faq#what-is-arthur-interested-in-outside-his-core-work",
+      "title": "Frequently asked questions › What is Arthur interested in outside his core work?",
+      "source_file": "kb/faq.md",
+      "text": "He's interested in embodied AI and robotics, where his fleet-orchestration experience is directly relevant. He's also interested in agent architecture: multi-agent design, tool use, and making LLM pipelines efficient. And he follows finance and markets."
+    },
+    {
+      "id": "projects#canpii-canadian-pii-recognizers-for-presidio",
+      "title": "Projects › canpii — Canadian PII recognizers for Presidio",
+      "source_file": "kb/projects.md",
+      "text": "canpii is an open-source Python package by Arthur (https://github.com/ArthurJZL/canpii). It adds Canadian personal-information detection to Microsoft Presidio. It recognizes Canadian identifiers such as provincial health card numbers, passports, CRA business numbers, and bank and driver's licence numbers. It uses English and French context words, can export to LiteLLM and MCP gateways, and ships presets aligned with Canadian privacy laws: PIPEDA, Ontario's PHIPA and Quebec's Law 25.\n\nWhy he built it: enterprises that want to use LLMs in Canada need to detect and redact personal information before data reaches a model, and most PII tooling is US-centric."
+    },
+    {
+      "id": "projects#rmf-mcp-mcp-server-for-robot-fleets-in-progress",
+      "title": "Projects › rmf-mcp — MCP server for robot fleets (in progress)",
+      "source_file": "kb/projects.md",
+      "text": "rmf-mcp is Arthur's work-in-progress MCP (Model Context Protocol) server. It exposes Open-RMF, the open-source robotics middleware for managing multi-robot fleets, to LLM agents, so an agent can query fleet and robot state and dispatch tasks. It runs on simulation data only. The project connects his robotics deployment background with agent tooling."
+    },
+    {
+      "id": "projects#keeper-internal-ai-knowledge-base-internal-not-public",
+      "title": "Projects › KEEPER — internal AI knowledge base (internal, not public)",
+      "source_file": "kb/projects.md",
+      "text": "KEEPER is an internal knowledge-base pilot Arthur built at Geek+. It takes the Q&A from team meetings, uses a transcription and LLM curation pipeline to turn it into knowledge entries, and keeps a source citation on every entry so answers can be traced back. He took it to a pilot-ready stage, pitched it to leadership with a budget and staffing plan, and built a bot so engineers can query it from the company's enterprise chat app. The code and data are internal to Geek+, so they aren't public."
+    },
+    {
+      "id": "projects#this-website-and-chatbot",
+      "title": "Projects › This website and chatbot",
+      "source_file": "kb/projects.md",
+      "text": "This site's assistant is itself one of Arthur's projects. It answers questions about him using retrieval over a curated knowledge base: Cohere Rerank selects the relevant sections, and Cohere Command generates an answer grounded in those sections, with citations. Guardrails keep it on topic, it declines when something isn't covered, and an evaluation set measures accuracy and refusal behavior."
+    },
+    {
+      "id": "projects#open-source-contributions",
+      "title": "Projects › Open-source contributions",
+      "source_file": "kb/projects.md",
+      "text": "- Docketeer (OSLabs, Jan – May 2025): Arthur worked on this open-source Docker and Kubernetes developer tool, which manages containers and visualizes cluster and container metrics, as part of the OSLabs open-source program.\n- He is also starting to contribute to Open-RMF (rmf-web) and FastMCP."
+    },
+    {
+      "id": "skills#technical-skills",
+      "title": "Skills › Technical skills",
+      "source_file": "kb/skills.md",
+      "text": "- Languages: Python (used professionally since CITIC Securities), TypeScript, SQL, Bash, plus some Groovy scripting for warehouse software customizations.\n- AI engineering: retrieval-augmented generation (RAG) with citations, MCP servers, LLM agents and tool use, evaluation of LLM systems, and PII detection and redaction for enterprise AI.\n- Infrastructure and operations: Linux (RHEL) server administration, nginx, Tomcat, MySQL and Percona (migrations, dumps, schema changes), Redis, Docker and Kubernetes, Google Cloud, Azure VMs, TLS certificates, and SSO with Azure AD / Entra ID.\n- Integration: REST APIs and callback integrations between robotics software and customers' warehouse management and execution systems; debugging with logs, Postman and browser DevTools."
+    },
+    {
+      "id": "skills#how-arthur-works",
+      "title": "Skills › How Arthur works",
+      "source_file": "kb/skills.md",
+      "text": "- He goes to the root cause. He reads logs, checks the database and reproduces the problem before proposing a fix, and he writes down what he learned so the next person doesn't repeat it.\n- He is careful in production. During live customer testing he stages changes, keeps backups, and applies them without disrupting operations.\n- He coordinates across parties. Many problems sit between the customer's IT, a third-party integrator, on-site technicians and his own company's engineers, and he gets everyone aligned on one fix.\n- He communicates in English and Mandarin with both technical and non-technical people."
+    },
+    {
+      "id": "skills#domain-knowledge",
+      "title": "Skills › Domain knowledge",
+      "source_file": "kb/skills.md",
+      "text": "- Warehouse automation: AMR fleets, robot management, goods-to-person picking, pick-to-light, and WMS/WES integration.\n- Finance and risk: investment banking and research background, a Master's in enterprise risk management, and CFA Level II.\n- Canadian privacy regulation, as it applies to PII handling: PIPEDA, PHIPA and Quebec's Law 25."
+    }
+  ]
+}

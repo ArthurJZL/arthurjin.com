@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Arthur Jin — Forward deployed engineer</title>
+  <meta name="description" content="Arthur Jin: forward deployed engineer in Toronto working across warehouse robotics and LLM agents. Ask his AI assistant about his experience.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151619" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Arthur Jin — Forward deployed engineer">
+  <meta property="og:description" content="Warehouse robotics → LLM agents. Ask my AI about my experience.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css?v=20261130b">
+  <script src="/nav.js?v=20261130b" defer></script>
+  <script src="/app.js?v=20261130b" defer></script>
+</head>
+<body>
+  <a class="skip" href="#ask">Skip to chat</a>
+
+  <header class="bar">
+    <a class="mark" href="#home" aria-label="Arthur Jin, home">aj<span class="caret" aria-hidden="true"></span></a>
+    <nav class="tabs" aria-label="Pages">
+      <a href="#home" data-page="home" aria-current="true"><span class="n">01</span><span class="t">home</span></a>
+      <a href="#ask" data-page="ask"><span class="n">02</span><span class="t">ask-ai</span></a>
+      <a href="#projects" data-page="projects"><span class="n">03</span><span class="t">projects</span></a>
+      <a href="#experience" data-page="experience"><span class="n">04</span><span class="t">experience</span></a>
+      <span class="ind" aria-hidden="true"></span>
+    </nav>
+    <div class="bar-end">
+      <span class="count" aria-hidden="true"><b id="pg">01</b> / 04</span>
+      <button type="button" class="keys-btn" id="keys-open" aria-haspopup="dialog" aria-label="Keyboard shortcuts">?</button>
+    </div>
+  </header>
+
+  <main id="pages">
+    <section id="home" class="page page-home" aria-labelledby="home-title">
+      <canvas class="floor" aria-hidden="true"></canvas>
+      <div class="inner">
+        <p class="eyebrow">Toronto · Warehouse robotics &amp; enterprise AI</p>
+        <h1 id="home-title" tabindex="-1">Arthur Jin</h1>
+        <div class="term">
+          <p class="cmd" aria-hidden="true"><span class="ps">$</span> whoami</p>
+          <p class="tagline"><span class="sr-only">Forward deployed engineer · warehouse robotics to LLM agents · Toronto</span><span class="typed" aria-hidden="true" data-text="Forward deployed engineer · warehouse robotics → LLM agents · Toronto">Forward deployed engineer · warehouse robotics <span class="arrow">→</span> LLM agents · Toronto</span><span class="caret" aria-hidden="true"></span></p>
+        </div>
+        <nav class="links" aria-label="Profiles">
+          <a href="https://github.com/ArthurJZL" rel="me noopener">GitHub <span aria-hidden="true">↗</span></a>
+          <a href="https://www.linkedin.com/in/arthur-jin" rel="me noopener">LinkedIn <span aria-hidden="true">↗</span></a>
+        </nav>
+      </div>
+      <a class="next" href="#ask"><kbd>2</kbd> Ask my AI about my experience</a>
+    </section>
+
+    <section id="ask" class="page page-ask" aria-labelledby="ask-title">
+      <div class="inner">
+        <div class="console">
+          <div class="titlebar" aria-hidden="true">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="tb-title">~/ask-ai</span>
+            <span class="status"><i></i><span class="s-ready">ready</span><span class="s-busy">thinking</span></span>
+          </div>
+          <div class="chat-head">
+            <p class="sec-no" aria-hidden="true">// 02 — ask-ai</p>
+            <h2 id="ask-title" tabindex="-1">Ask my AI about my experience</h2>
+            <p class="muted small">An assistant that answers only from what I've written about myself, with numbered sources. English or 中文.</p>
+          </div>
+
+          <div id="log" class="log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation">
+            <div class="msg bot intro">
+              <p>Hi! I'm Arthur's AI assistant. Ask me about his projects, his work in warehouse robotics, or what he's building with LLMs.</p>
+            </div>
+          </div>
+
+          <div class="dock">
+            <div class="chips" role="group" aria-label="Suggested questions">
+              <button type="button" class="chip">What does Arthur do at Geekplus?</button>
+              <button type="button" class="chip">Tell me about canpii.</button>
+              <button type="button" class="chip">How is his robotics work relevant to LLM agents?</button>
+              <button type="button" class="chip" lang="zh-Hans">Arthur 有哪些项目？</button>
+            </div>
+
+            <form id="chat-form" class="composer" autocomplete="off">
+              <span class="prompt" aria-hidden="true">&gt;</span>
+              <label for="q" class="sr-only">Your question</label>
+              <textarea id="q" name="q" rows="1" maxlength="500" placeholder="Ask a question about Arthur…" required aria-describedby="q-help"></textarea>
+              <button type="submit" id="send" class="send" aria-label="Send question">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </form>
+            <p id="q-help" class="help"><span><span id="count">0</span>/500</span><span>Enter to send, Shift+Enter for a new line</span><span>Conversations aren't stored.</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="page page-projects" aria-labelledby="projects-title">
+      <div class="inner">
+        <p class="sec-no" aria-hidden="true">// 03 — projects</p>
+        <h2 id="projects-title" class="section-title" tabindex="-1">Projects</h2>
+        <div class="cards">
+          <article class="card">
+            <div class="card-top"><h3>canpii</h3><span class="tag">Open source</span></div>
+            <p>Canadian PII recognizers for Microsoft Presidio, so identifiers like provincial health numbers, passports and CRA business numbers can be caught and redacted before text reaches an LLM.</p>
+            <p class="stack"><span>Python</span><span>Presidio</span><span>NLP</span></p>
+            <a class="card-link" href="https://github.com/ArthurJZL/canpii">github.com/ArthurJZL/canpii <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="card">
+            <div class="card-top"><h3>rmf-mcp</h3><span class="tag tag-wip">In progress</span></div>
+            <p>An MCP server for Open-RMF robot fleets: lets an LLM agent read fleet and task state and dispatch work through a narrow, auditable tool interface.</p>
+            <p class="stack"><span>MCP</span><span>Open-RMF</span><span>LLM agents</span></p>
+          </article>
+          <article class="card">
+            <div class="card-top"><h3>KEEPER</h3><span class="tag tag-muted">Internal</span></div>
+            <p>A meeting Q&amp;A knowledge base that turns team discussions into cited entries, so engineers get answers that link back to where they were decided. Not public.</p>
+            <p class="stack"><span>RAG</span><span>Citations</span><span>WeCom bot</span></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="experience" class="page page-experience" aria-labelledby="experience-title">
+      <div class="inner">
+        <p class="sec-no" aria-hidden="true">// 04 — experience</p>
+        <h2 id="experience-title" class="section-title" tabindex="-1">Experience</h2>
+        <ol class="timeline">
+          <li>
+            <span class="when">Dec 2025 – now</span>
+            <div><h3>Geekplus (Geek+) <span class="role">System Consultant</span></h3>
+            <p>Robot fleet and warehouse software for clients across the Americas: Descriptions of Operations and API integration specs with clients, plus production deployments of RMS, WMS and integrations (System Engineer until Sep 2026).</p></div>
+          </li>
+          <li>
+            <span class="when">Dec 2024 – Dec 2025</span>
+            <div><h3>Rubic Systems <span class="role">Software Engineer</span></h3>
+            <p>Business-intelligence platform for automotive body shops on Google Cloud.</p></div>
+          </li>
+          <li>
+            <span class="when">Dec 2023 – Jan 2025</span>
+            <div><h3>Disco Shopping <span class="role">Co-founder</span></h3>
+            <p>Window-shopping app in New York.</p></div>
+          </li>
+          <li>
+            <span class="when">Jun 2023 – Jan 2024</span>
+            <div><h3>Particle Future <span class="role">Equity Research (intern)</span></h3>
+            <p>Equity research during graduate school.</p></div>
+          </li>
+          <li>
+            <span class="when">Jul 2021 – Jun 2023</span>
+            <div><h3>CITIC Securities <span class="role">Analyst, Shanghai</span></h3>
+            <p>Capital markets &amp; wealth management, where Python became a daily tool.</p></div>
+          </li>
+          <li class="edu">
+            <span class="when">Education</span>
+            <div><h3>Columbia University <span class="role">MS, Enterprise Risk Management</span></h3>
+            <p>UBC Sauder School of Business · BCom, Finance</p></div>
+          </li>
+        </ol>
+
+        <footer class="footer">
+          <p>Chatbot built on <strong>Cohere Rerank + Command</strong> with grounded citations, running on Cloudflare Workers. <a href="https://github.com/ArthurJZL">More on GitHub</a>.</p>
+          <p class="copy">© <span id="year">2026</span> Arthur Jin</p>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="keys" class="keys" aria-labelledby="keys-title">
+    <div class="keys-head">
+      <h2 id="keys-title">Keyboard shortcuts</h2>
+      <button type="button" class="keys-close" id="keys-close" aria-label="Close">esc</button>
+    </div>
+    <dl>
+      <div><dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Jump to a page</dd></div>
+      <div><dt><kbd>j</kbd> <kbd>↓</kbd> <kbd>PgDn</kbd></dt><dd>Next page</dd></div>
+      <div><dt><kbd>k</kbd> <kbd>↑</kbd> <kbd>PgUp</kbd></dt><dd>Previous page</dd></div>
+      <div><dt><kbd>?</kbd></dt><dd>Show this list</dd></div>
+    </dl>
+    <p class="keys-note">Shortcuts pause while you're typing in the chat.</p>
+  </dialog>
+</body>
+</html>

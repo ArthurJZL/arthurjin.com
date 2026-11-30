@@ -1,0 +1,50 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "divine-wood-4449",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Static frontend (Workers Static Assets). Only /api/* runs the Worker first;
+  // everything else is served straight from ./public without invoking the Worker.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+    "not_found_handling": "404-page"
+  },
+
+  // Per-IP rate limiting (Workers Rate Limiting binding).
+  // period must be 10 or 60 seconds. namespace_id is any integer unique to your account.
+  "ratelimits": [
+    {
+      "name": "CHAT_RATE_LIMITER",
+      "namespace_id": "4201",
+      "simple": { "limit": 10, "period": 60 }
+    }
+  ],
+
+  // Non-secret config. COHERE_API_KEY is a secret: `npx wrangler secret put COHERE_API_KEY`
+  // (locally: put it in .dev.vars, see .dev.vars.example).
+  "vars": {
+    "COHERE_CHAT_MODEL": "command-a-03-2025",
+    "COHERE_RERANK_MODEL": "rerank-v5.0-pro",
+    "RERANK_THRESHOLD": "0.15",
+    "RERANK_TOP_N": "5",
+    "MAX_OUTPUT_TOKENS": "450",
+    // Comma-separated extra origins allowed to POST /api/chat (same-origin is always allowed).
+    "ALLOWED_ORIGINS": "https://arthurjin.com,https://www.arthurjin.com"
+  },
+
+  "observability": { "enabled": true },
+
+  // ---- Custom domain (uncomment once arthurjin.com is on Cloudflare) ----
+  // Cloudflare creates the DNS record + certificate automatically for custom domains.
+  "routes": [
+    { "pattern": "arthurjin.com", "custom_domain": true },
+    { "pattern": "www.arthurjin.com", "custom_domain": true }
+  ],
+  // Optionally disable the *.workers.dev URL once the custom domain works:
+  // "workers_dev": false,
+  // "preview_urls": false
+}
