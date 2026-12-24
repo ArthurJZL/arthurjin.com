@@ -1,5 +1,14 @@
 # Projects
 
+## Overview: all of Arthur's projects
+Arthur's projects are:
+- canpii: an open-source Python package that adds Canadian personal-information (PII) detection to Microsoft Presidio.
+- rmf-agent: an open-source LLM agent that answers a fleet operator's questions about Open-RMF robot fleets.
+- rmf-mcp: a work-in-progress MCP server that exposes Open-RMF robot fleets to LLM agents.
+- KEEPER: an internal AI knowledge-base pilot he built at Geek+ (not public).
+- This website and its chatbot: an assistant that answers questions about Arthur from a curated knowledge base, with citations.
+- Open-source contributions: Docketeer, a Docker and Kubernetes developer tool, and early contributions to Open-RMF (rmf-web) and FastMCP.
+
 ## canpii — Canadian PII recognizers for Presidio
 canpii is an open-source Python package by Arthur (https://github.com/ArthurJZL/canpii). It adds Canadian personal-information detection to Microsoft Presidio. It recognizes Canadian identifiers such as provincial health card numbers, passports, CRA business numbers, and bank and driver's licence numbers. It uses English and French context words, can export to LiteLLM and MCP gateways, and ships presets aligned with Canadian privacy laws: PIPEDA, Ontario's PHIPA and Quebec's Law 25.
 

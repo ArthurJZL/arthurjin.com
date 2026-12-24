@@ -1,6 +1,6 @@
 {
-  "version": "4892e582079b",
-  "chunk_count": 25,
+  "version": "e67e36c87b2f",
+  "chunk_count": 26,
   "chunks": [
     {
       "id": "about#who-arthur-is",
@@ -97,6 +97,12 @@
       "title": "Frequently asked questions › What does Arthur do for fun?",
       "source_file": "kb/faq.md",
       "text": "Arthur plays the piano, plays pickleball and loves reading. He's currently rereading Dune."
+    },
+    {
+      "id": "projects#overview-all-of-arthur-s-projects",
+      "title": "Projects › Overview: all of Arthur's projects",
+      "source_file": "kb/projects.md",
+      "text": "Arthur's projects are:\n- canpii: an open-source Python package that adds Canadian personal-information (PII) detection to Microsoft Presidio.\n- rmf-agent: an open-source LLM agent that answers a fleet operator's questions about Open-RMF robot fleets.\n- rmf-mcp: a work-in-progress MCP server that exposes Open-RMF robot fleets to LLM agents.\n- KEEPER: an internal AI knowledge-base pilot he built at Geek+ (not public).\n- This website and its chatbot: an assistant that answers questions about Arthur from a curated knowledge base, with citations.\n- Open-source contributions: Docketeer, a Docker and Kubernetes developer tool, and early contributions to Open-RMF (rmf-web) and FastMCP."
     },
     {
       "id": "projects#canpii-canadian-pii-recognizers-for-presidio",
