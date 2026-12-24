@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { handleChat, LIMITS, retrievalQuery } from "../src/chat";
 import { buildChatRequest, parseChatResponse, sseEvents, type FetchFn } from "../src/cohere";
-import { SYSTEM_PROMPT } from "../src/prompt";
+import { fallbackCitations } from "../src/citations";
+import { languageReminder, SYSTEM_PROMPT } from "../src/prompt";
 import type { Env, KbChunk } from "../src/types";
 import { chunkMarkdown } from "../scripts/build-kb";
 import kb from "../src/kb.generated.json";
@@ -598,6 +599,97 @@ describe("retrievalQuery", () => {
     const long = "x".repeat(100);
     expect(retrievalQuery(long, [{ role: "user", content: "prev" }])).toBe(long);
   });
+  it("leaves out the previous question when the message stands on its own", () => {
+    const prev = [{ role: "user" as const, content: "prev" }];
+    for (const q of ["What projects does Arthur have?", "Arthur 有哪些项目？"]) expect(retrievalQuery(q, prev)).toBe(q);
+    for (const q of ["And his projects?", "Did Arthur build it alone?", "And Arthur's projects?", "那 Arthur 的项目呢？"]) {
+      expect(retrievalQuery(q, prev)).toBe(`prev\n${q}`);
+    }
+  });
+});
+
+describe("languageReminder", () => {
+  const zh = [{ role: "user" as const, content: "他会说哪些语言？" }];
+  it("asks for Chinese when the question is Chinese", () => {
+    for (const q of ["介绍一下 rmf-agent", "Arthur 有哪些项目？", "canpii 是什么项目？"]) expect(languageReminder(q, [])).toMatch(/简体中文/);
+  });
+  it("asks for English only when earlier turns were Chinese", () => {
+    expect(languageReminder("What is canpii?", [])).toBe("");
+    expect(languageReminder("What is canpii?", zh)).toMatch(/English/);
+  });
+  it("stays out of the way when the wanted language is unclear", () => {
+    for (const q of ["What does 极智嘉 mean?", "用英文介绍一下 canpii", "canpii は何ですか、説明"]) expect(languageReminder(q, zh)).toBe("");
+  });
+  it("goes to the chat model but not to rerank or the trace", async () => {
+    const m = mockFetch({ rerank: () => rerankResp([{ index: 0, relevance_score: 0.9 }]), chat: () => chatResp("canpii 是一个项目。") });
+    const b = await body(await handleChat(req({ message: "介绍一下 canpii" }), env(), { fetch: m.fn, chunks: CHUNKS }));
+    expect(m.calls[0]!.body.query).toBe("介绍一下 canpii");
+    expect(m.calls[1]!.body.messages.at(-1)).toEqual({ role: "user", content: "介绍一下 canpii\n\n（请用简体中文回答。）" });
+    expect(b.trace.query).toBe("介绍一下 canpii");
+  });
+});
+
+describe("fallbackCitations", () => {
+  const pick = (...ids: string[]) => ids.map((id) => (kb.chunks as KbChunk[]).find((c) => c.id === id)!);
+  const AGENT = "projects#rmf-agent-tool-using-agent-for-robot-fleet-operations";
+  const MCP = "projects#rmf-mcp-mcp-server-for-robot-fleets-in-progress";
+  const CANPII = "projects#canpii-canadian-pii-recognizers-for-presidio";
+  const ids = (a: string, chunks: KbChunk[]) => fallbackCitations(a, chunks).map((c) => c.sources.map((s) => s.id).join());
+
+  it("cites the supporting chunk for English and Chinese answers, with exact offsets", () => {
+    const en = "rmf-agent is an LLM agent built on the Cohere SDK. It passed 35 of 40 cases with zero safety violations.";
+    const zh = "rmf-agent 是一个基于 Cohere SDK 的 LLM 代理，用于回答关于 Open-RMF 机器人舰队的问题。它在 40 个用例中通过了 35 个，运行于 Command A+（2026 年 11 月 23 日）。";
+    for (const a of [en, zh]) {
+      const out = fallbackCitations(a, pick(AGENT, MCP));
+      expect(out.map((c) => c.sources[0]!.id)).toEqual([AGENT]); // adjacent sentences share a marker
+      for (const c of out) expect(a.slice(c.start, c.end)).toBe(c.text);
+      expect(out[0]!.end).toBe(a.length);
+    }
+  });
+  it("cites each list line separately and skips the list marker", () => {
+    const a = "Arthur 的项目包括：\n- canpii：为 Microsoft Presidio 添加 PII 检测。\n- rmf-mcp：把 Open-RMF 开放给 LLM 的 MCP 服务器。";
+    const out = fallbackCitations(a, pick(CANPII, MCP));
+    expect(out.map((c) => c.sources[0]!.id)).toEqual([CANPII, MCP]);
+    expect(out[0]!.text.startsWith("canpii")).toBe(true);
+  });
+  it("tells similarly named projects apart, whatever the retrieval order", () => {
+    const a = "rmf-mcp：一个正在进行中的 MCP（模型上下文协议）服务器项目，用于将 Open-RMF 暴露给 LLM 代理。";
+    expect(ids(a, pick(AGENT, MCP))).toEqual([MCP]);
+    expect(ids(a, pick(MCP, AGENT))).toEqual([MCP]);
+  });
+  it("keeps decimals whole", () => {
+    expect(ids("canpii with Presidio reaches 0.797 recall overall.", pick(CANPII))).toEqual([CANPII]);
+  });
+  it("does not cite unsupported figures, unrelated text, or not-shared replies", () => {
+    expect(ids("rmf-agent passed 39 of 40 cases with zero safety violations.", pick(AGENT))).toEqual([]);
+    expect(ids("He enjoys sailing and mountain climbing on weekends.", pick(AGENT, CANPII))).toEqual([]);
+    expect(ids("Arthur hasn't shared whether rmf-agent runs on Open-RMF fleets.", pick(AGENT))).toEqual([]);
+    expect(ids("Arthur 没有在这里分享 rmf-agent 的 Open-RMF 部署情况。", pick(AGENT))).toEqual([]);
+    expect(ids("他很厉害。", pick(AGENT))).toEqual([]);
+  });
+
+  const text = "canpii detects Canadian SINs.";
+  const ranked = () => rerankResp([{ index: 0, relevance_score: 0.9 }, { index: 1, relevance_score: 0.05 }]);
+  const expected = [{ text, start: 0, end: text.length, sources: [{ id: "projects#canpii", title: "Projects › canpii" }] }];
+  it("is used by both response modes when the model returns no citations", async () => {
+    const plain = mockFetch({ rerank: ranked, chat: () => chatResp(text) });
+    const b = await body(await handleChat(req({ message: "canpii?" }), env(), { fetch: plain.fn, chunks: CHUNKS }));
+    expect(b.citations).toEqual(expected);
+    const streamed = mockFetch({ rerank: ranked, chat: () => sseUpstream([ev.start, ev.delta(text), ev.end]) });
+    const events = await readSse(await handleChat(req({ message: "canpii?", stream: true }), env(), { fetch: streamed.fn, chunks: CHUNKS }));
+    expect(events.at(-1)!.data.citations).toEqual(expected);
+  });
+  it("never cites a chunk that was not sent to the model, and leaves model citations alone", async () => {
+    const other = mockFetch({ rerank: ranked, chat: () => chatResp("Arthur deploys RMS at Geekplus.") });
+    const b = await body(await handleChat(req({ message: "canpii?" }), env(), { fetch: other.fn, chunks: CHUNKS }));
+    expect(b.citations).toEqual([]);
+    const native = mockFetch({
+      rerank: ranked,
+      chat: () => chatResp(text, [{ start: 0, end: 6, sources: [{ type: "document", id: "projects#canpii" }] }]),
+    });
+    const n = await body(await handleChat(req({ message: "canpii?" }), env(), { fetch: native.fn, chunks: CHUNKS }));
+    expect(n.citations.map((c: any) => c.text)).toEqual(["canpii"]);
+  });
 });
 
 describe("build:kb chunker", () => {
@@ -611,6 +703,14 @@ describe("build:kb chunker", () => {
     expect(chunks[1]!.title).toBe("Projects › canpii");
     expect(chunks.every((c) => c.source_file === "kb/projects.md")).toBe(true);
     expect(JSON.stringify(chunks)).not.toContain("hidden");
+  });
+
+  it("has one overview chunk that names every project section", () => {
+    const projects = kb.chunks.filter((c) => c.source_file === "kb/projects.md");
+    const overview = projects[0]!;
+    expect(overview.id).toMatch(/^projects#overview/);
+    for (const name of ["canpii", "rmf-agent", "rmf-mcp", "KEEPER", "website", "Open-source contributions"]) expect(overview.text).toContain(name);
+    expect(projects).toHaveLength(7); // a new project section must be added to the overview too
   });
 
   it("generated KB is non-empty and well-formed", () => {

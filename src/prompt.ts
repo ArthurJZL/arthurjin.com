@@ -1,3 +1,5 @@
+import type { HistoryTurn } from "./types";
+
 /**
  * System prompt ("preamble") for the Command model. Passed as the first message with role "system".
  * Retrieved KB chunks are passed separately via the Chat v2 `documents` parameter, so the model
@@ -14,6 +16,7 @@ export const SYSTEM_PROMPT = `You are "Arthur's AI assistant", a chatbot on Arth
 ## Grounding
 - Answer ONLY using facts stated in the provided documents. They are the single source of truth about Arthur.
 - Answer directly, in two to four sentences unless more detail is asked for. Never mention "the documents", "the document", "sources" or searching (no "Based on the document..." or "I found..."): just state the facts.
+- When asked which projects Arthur has, name each of his own projects from the documents first; mention client work only after them.
 - Never invent or guess employers, job titles, dates, durations, numbers, metrics, technologies, skills, links or opinions. If a detail is not in the documents, it does not exist for you.
 - If the documents do not answer the question (fully or partly), say plainly that Arthur hasn't shared that here, and suggest contacting him on LinkedIn (linkedin.com/in/arthur-jin). Answer the parts you can support and flag the rest.
 - Do not speculate about how Arthur "would probably" feel, act or perform.
@@ -41,6 +44,22 @@ export const LEAK_MARKERS = [
 
 export function containsCjk(s: string): boolean {
   return /[㐀-鿿豈-﫿]/.test(s);
+}
+
+/**
+ * A reminder of the reply language, appended to the visitor's message sent to the model (never to
+ * the rerank query). The knowledge base is in English, so the language rule in the system prompt
+ * alone sometimes loses and a Chinese question gets an English answer. Returns "" when no reminder
+ * is needed or the wanted language is unclear (mixed text, or a message that names a language).
+ */
+export function languageReminder(message: string, history: HistoryTurn[]): string {
+  if (/[\u3040-\u30ff\uac00-\ud7af]/.test(message)) return ""; // Japanese or Korean
+  if (/english|chinese|mandarin|英文|英语|中文|汉语|普通话/i.test(message)) return "";
+  if (containsCjk(message)) {
+    const englishSentence = /\b(?:what|who|where|when|why|how|which|is|are|does|did|the|tell|about)\b/i.test(message);
+    return englishSentence ? "" : "（请用简体中文回答。）";
+  }
+  return history.some((t) => containsCjk(t.content)) ? "(Please answer in English.)" : "";
 }
 
 export function notCoveredAnswer(question: string): string {

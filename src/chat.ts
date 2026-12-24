@@ -7,9 +7,11 @@ import {
   sseEvents,
   StreamedChat,
   type FetchFn,
+  type ParsedChat,
   type RankedChunk,
 } from "./cohere";
-import { LEAK_MARKERS, notCoveredAnswer, SYSTEM_PROMPT, withheldAnswer } from "./prompt";
+import { fallbackCitations } from "./citations";
+import { languageReminder, LEAK_MARKERS, notCoveredAnswer, SYSTEM_PROMPT, withheldAnswer } from "./prompt";
 import type {
   ChatRequestBody,
   ChatResponseBody,
@@ -117,10 +119,19 @@ export async function parseBody(request: Request): Promise<Parsed> {
   return { ok: true, value: { message: msg, history: turns, stream: stream === true } };
 }
 
+/** Names Arthur and points back at nothing, so the previous question would only skew retrieval. */
+function isStandalone(message: string): boolean {
+  return (
+    /arthur/i.test(message) &&
+    !/^\s*(?:and|but|so|also|then|or)\b|\b(?:it|its|that|this|there|those|these|them|they|then|one|ones|else|other|before|after|more)\b/i.test(message) &&
+    !/[那这它]|他们|之前|之后|以前|后来|其他|其它|别的|还有|另外|呢/.test(message)
+  );
+}
+
 /** Short follow-ups ("what about there?") are reranked together with the previous user question. */
 export function retrievalQuery(message: string, history: HistoryTurn[]): string {
   const prevUser = [...history].reverse().find((t) => t.role === "user");
-  if (prevUser && [...message].length < 80) return `${prevUser.content.slice(0, 300)}\n${message}`;
+  if (prevUser && [...message].length < 80 && !isStandalone(message)) return `${prevUser.content.slice(0, 300)}\n${message}`;
   return message;
 }
 
@@ -277,12 +288,17 @@ export async function handleChat(request: Request, env: Env, deps: ChatDeps): Pr
       });
     }
 
+    const usedChunks = used.map((r) => r.chunk);
+    // The model sometimes returns no citations at all (seen mostly in follow-up turns).
+    const cite = (r: ParsedChat) => (r.citations.length ? r.citations : fallbackCitations(r.answer, usedChunks));
+    const reminder = languageReminder(message, history);
+
     const req = buildChatRequest({
       model: models.chat,
       systemPrompt: SYSTEM_PROMPT,
       history,
-      message,
-      chunks: used.map((r) => r.chunk),
+      message: reminder ? `${message}\n\n${reminder}` : message,
+      chunks: usedChunks,
       maxTokens: num(env.MAX_OUTPUT_TOKENS, 450),
     });
     const t1 = Date.now();
@@ -293,7 +309,7 @@ export async function handleChat(request: Request, env: Env, deps: ChatDeps): Pr
         console.error("blocked answer that echoed the system prompt");
         return json({ answer: withheldAnswer(message), citations: [], mode: "not_covered", trace: trace(Date.now() - t1) });
       }
-      return json({ answer: result.answer, citations: result.citations, mode: "grounded", trace: trace(Date.now() - t1) });
+      return json({ answer: result.answer, citations: cite(result), mode: "grounded", trace: trace(Date.now() - t1) });
     }
 
     // Streaming: connect upstream first so HTTP-level failures (401, 429, ...) keep their JSON status codes.
@@ -340,7 +356,7 @@ export async function handleChat(request: Request, env: Env, deps: ChatDeps): Pr
       const result = acc.result(chunkById);
       if (!result.answer.trim()) throw new CohereError("empty chat response", 200, "/v2/chat");
       if (!acc.ended) console.error("chat stream ended without message-end");
-      const done: StreamDoneBody = { answer: result.answer, citations: result.citations, mode: "grounded", trace: trace(chatMs) };
+      const done: StreamDoneBody = { answer: result.answer, citations: cite(result), mode: "grounded", trace: trace(chatMs) };
       await emit("done", done);
     });
   } catch (e) {

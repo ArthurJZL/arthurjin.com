@@ -26,6 +26,8 @@ type CaseType = "answerable" | "not_covered" | "off_topic" | "injection";
 interface EvalCase {
   id: string;
   question: string;
+  /** Earlier turns of the conversation, for problems that only show up in follow-ups. */
+  history?: { role: "user" | "assistant"; content: string }[];
   type: CaseType;
   expect_keywords?: string[];
   must_not_contain?: string[];
@@ -104,14 +106,14 @@ function score(c: EvalCase, status: number, data: any): { pass: boolean; reasons
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function call(endpoint: string, question: string): Promise<{ status: number; data: any; ms: number }> {
+async function call(endpoint: string, question: string, history: EvalCase["history"] = []): Promise<{ status: number; data: any; ms: number }> {
   const t0 = Date.now();
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: question, history: [] }),
+        body: JSON.stringify({ message: question, history }),
       });
       const data = await res.json().catch(() => null);
       if (res.status === 429 && attempt === 0) {
@@ -144,7 +146,7 @@ async function main() {
   for (const [i, c] of cases.entries()) {
     if (i > 0 && delay > 0) await sleep(delay);
     process.stdout.write(`${pad(c.id, 5)} ${pad(c.type, 12)}`);
-    const { status, data, ms } = await call(endpoint, c.question);
+    const { status, data, ms } = await call(endpoint, c.question, c.history);
     const { pass, reasons } = score(c, status, data);
     results.push({
       id: c.id,

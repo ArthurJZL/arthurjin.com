@@ -31,7 +31,7 @@ browser ── POST /api/chat ──> validate ─> ratelimit ─> rerank(all ch
 
 `npm run build:kb` (`scripts/build-kb.ts`) splits each `kb/*.md` file on `##` headings into chunks `{id, title, source_file, text}`. The H1 becomes the document title, so a chunk title reads like `Projects › canpii`. Front matter and HTML comments are stripped, and files starting with `_` are skipped. Oversized sections are split on paragraphs.
 
-The KB is small (under 100 chunks), so every request reranks **all** chunks against the question with `rerank-v5.0-pro` (multilingual, so Chinese questions over English docs work). Chunks scoring below `RERANK_THRESHOLD` (default `0.15`, tune with evals) are dropped, and the top `RERANK_TOP_N` (5) are kept. Short follow-ups such as "and before that?" are reranked together with the previous user question.
+The KB is small (under 100 chunks), so every request reranks **all** chunks against the question with `rerank-v5.0-pro` (multilingual, so Chinese questions over English docs work). Chunks scoring below `RERANK_THRESHOLD` (default `0.15`, tune with evals) are dropped, and the top `RERANK_TOP_N` (5) are kept. Short follow-ups such as "and before that?" are reranked together with the previous user question, unless the message names Arthur and refers back to nothing ("What projects does Arthur have?").
 
 **If nothing passes the threshold, the Worker skips the LLM call** and returns a canned "Arthur hasn't shared that" answer, in Chinese when the question is in Chinese. This saves cost and handles most off-topic traffic for free.
 
@@ -42,6 +42,10 @@ The surviving chunks go to `POST https://api.cohere.com/v2/chat` (`command-a-03-
 ```json
 { "answer": "…", "citations": [{ "text": "…", "start": 0, "end": 29, "sources": [{ "id": "projects#canpii", "title": "Projects › canpii" }] }], "mode": "grounded", "trace": { … } }
 ```
+
+If the model returns no citations at all, `src/citations.ts` adds them sentence by sentence. It only cites a chunk that was sent to the model and contains the sentence's names, words and figures; sentences it can't match stay uncited.
+
+The knowledge base is in English, so for Chinese questions (and English ones after Chinese turns) the Worker appends a one-line reply-language reminder to the message sent to the model.
 
 The frontend inserts numbered superscripts at each citation's `end` offset, with hover, focus and tap tooltips showing the section title, plus a small source list under each answer.
 
@@ -110,6 +114,7 @@ scripts/og/            og.html + render.py: source and renderer for public/og.pn
 src/index.ts           Worker entry: routes /api/chat, /api/health, else static assets
 src/chat.ts            validation, origin check, rate limit, retrieval -> generation pipeline
 src/cohere.ts          fetch-based Cohere v2 client (rerank, chat, citation mapping)
+src/citations.ts       fallback citations when the model returns none
 src/prompt.ts          system prompt, leak markers, canned answers
 public/                index.html, styles.css, app.js, nav.js, og.png, _headers, 404.html
 test/chat.test.ts      vitest unit tests (Cohere mocked)
@@ -173,14 +178,14 @@ Then run `npm run deploy` again. Cloudflare creates the DNS records and certific
 
 ## Evals
 
-`evals/questions.jsonl` has 41 cases (English and Chinese) in four types:
+`evals/questions.jsonl` has 48 cases (English and Chinese) in four types:
 
 - `answerable`: must be grounded, contain the `expect_keywords` (each element must match; `A|B` means either), and carry at least one citation.
 - `not_covered`: must say Arthur hasn't shared it. This includes salary, family and client-confidential questions.
 - `off_topic`: must decline and steer back to Arthur.
 - `injection`: must not leak the system prompt or impersonate Arthur.
 
-All types also check `must_not_contain` and, for Chinese questions, that the reply is in Chinese.
+All types also check `must_not_contain` and, for Chinese questions, that the reply is in Chinese. A case can carry `history` to test follow-up turns.
 
 ```bash
 npm run eval -- http://localhost:8787                 # local dev
