@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <title>Arthur Jin — Forward deployed engineer</title>
-  <meta name="description" content="Arthur Jin — forward deployed engineer in Toronto working across warehouse robotics and LLM agents. Ask the site's AI about his work.">
+  <title>Arthur Jin — System consultant</title>
+  <meta name="description" content="Arthur Jin — system consultant in Toronto working across warehouse robotics and LLM agents. Ask the site's AI about his work.">
   <link rel="canonical" href="https://arthurjin.com/">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)">
@@ -12,21 +12,21 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Arthur Jin">
   <meta property="og:title" content="Arthur Jin">
-  <meta property="og:description" content="Forward deployed engineer in Toronto working across warehouse robotics and LLM agents. Ask the site's AI about his work.">
+  <meta property="og:description" content="System consultant in Toronto working across warehouse robotics and LLM agents. Ask the site's AI about his work.">
   <meta property="og:url" content="https://arthurjin.com/">
   <meta property="og:image" content="https://arthurjin.com/og.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Arthur Jin — forward deployed engineer · warehouse robotics to LLM agents · Toronto. Dark card with a dot grid and small robots moving along grid lanes.">
+  <meta property="og:image:alt" content="Arthur Jin — system consultant · warehouse robotics to LLM agents · Toronto. Dark card with a dot grid and small robots moving along grid lanes.">
   <meta property="og:locale" content="en_CA">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Arthur Jin">
-  <meta name="twitter:description" content="Forward deployed engineer in Toronto working across warehouse robotics and LLM agents. Ask the site's AI about his work.">
+  <meta name="twitter:description" content="System consultant in Toronto working across warehouse robotics and LLM agents. Ask the site's AI about his work.">
   <meta name="twitter:image" content="https://arthurjin.com/og.png">
-  <meta name="twitter:image:alt" content="Arthur Jin — forward deployed engineer · warehouse robotics to LLM agents · Toronto.">
+  <meta name="twitter:image:alt" content="Arthur Jin — system consultant · warehouse robotics to LLM agents · Toronto.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css?v=20261201c">
+  <link rel="stylesheet" href="/styles.css?v=20261224a">
   <script src="/nav.js?v=20261201c" defer></script>
   <script src="/app.js?v=20261201c" defer></script>
 </head>
@@ -56,7 +56,7 @@
         <h1 id="home-title" tabindex="-1">Arthur Jin</h1>
         <div class="term">
           <p class="cmd" aria-hidden="true"><span class="ps">$</span> whoami</p>
-          <p class="tagline"><span class="sr-only">Forward deployed engineer · warehouse robotics to LLM agents · Toronto</span><span class="typed" aria-hidden="true" data-text="Forward deployed engineer · warehouse robotics → LLM agents · Toronto">Forward deployed engineer · warehouse robotics <span class="arrow">→</span> LLM agents · Toronto</span><span class="caret" aria-hidden="true"></span></p>
+          <p class="tagline"><span class="sr-only">System consultant · warehouse robotics to LLM agents · Toronto</span><span class="typed" aria-hidden="true" data-text="System consultant · warehouse robotics → LLM agents · Toronto">System consultant · warehouse robotics <span class="arrow">→</span> LLM agents · Toronto</span><span class="caret" aria-hidden="true"></span></p>
         </div>
         <nav class="links" aria-label="Profiles">
           <a href="https://github.com/ArthurJZL" rel="me noopener">GitHub <span aria-hidden="true">↗</span></a>
@@ -113,12 +113,18 @@
       <div class="inner">
         <p class="sec-no" aria-hidden="true">// 03 — projects</p>
         <h2 id="projects-title" class="section-title" tabindex="-1">Projects</h2>
-        <div class="cards cards-2">
+        <div class="cards cards-3">
           <article class="card">
             <div class="card-top"><h3>canpii</h3><span class="tag">Open source</span></div>
-            <p>Canadian PII recognizers for Microsoft Presidio, so identifiers like provincial health numbers, passports and CRA business numbers can be caught and redacted before text reaches an LLM. On PyPI and listed in Presidio's docs as a community resource; 0.776 recall vs. 0 for stock Presidio on its regression benchmark.</p>
+            <p>Canadian PII recognizers for Microsoft Presidio, so identifiers like provincial health numbers, passports and CRA business numbers can be caught and redacted before text reaches an LLM. On PyPI and listed in Presidio's docs as a community resource; 0.797 recall vs. 0 for stock Presidio on its regression benchmark.</p>
             <p class="stack"><span>Python</span><span>Presidio</span><span>NLP</span></p>
             <a class="card-link" href="https://github.com/ArthurJZL/canpii">github.com/ArthurJZL/canpii <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="card">
+            <div class="card-top"><h3>rmf-agent</h3><span class="tag">Open source</span></div>
+            <p>Tool-using LLM agent for Open-RMF robot fleets. It answers questions like “which robot is stuck, and why?” with evidence, and writes need a dry run and operator confirmation. Passed 35 of 40 eval cases on a live Cohere model with zero safety violations, on simulated data.</p>
+            <p class="stack"><span>Python</span><span>Cohere</span><span>MCP</span><span>Open-RMF</span></p>
+            <a class="card-link" href="https://github.com/ArthurJZL/rmf-agent">github.com/ArthurJZL/rmf-agent <span aria-hidden="true">↗</span></a>
           </article>
           <article class="card">
             <div class="card-top"><h3>KEEPER</h3><span class="tag tag-muted">Internal</span></div>

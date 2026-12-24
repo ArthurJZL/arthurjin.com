@@ -539,6 +539,8 @@ h1 {
 .cards-2 .card { padding: 30px 40px 32px; }
 .cards-2 .card:first-child { padding-left: 28px; }
 .cards-2 .card p:not(.stack) { max-width: 52ch; }
+/* Three cards side by side; the 900px rule below still stacks them. */
+.cards-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .card .stack { order: 2; }
 .card-link { margin-top: 14px; font: 0.8rem/1.4 var(--mono); text-decoration: none; color: var(--text); }
 .card-link span { color: var(--accent); display: inline-block; transition: transform .2s var(--ease); }
@@ -639,7 +641,7 @@ h1 {
 
 /* ---------- Medium ---------- */
 @media (max-width: 900px) {
-  .cards { grid-template-columns: 1fr; }
+  .cards, .cards-3 { grid-template-columns: 1fr; }
   .card, .card:first-child, .cards-2 .card, .cards-2 .card:first-child { padding: 22px 4px 24px; }
   .card + .card { border-left: 0; border-top: 1px solid var(--line); }
   .card .stack { padding-top: 16px; }
