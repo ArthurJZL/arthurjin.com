@@ -29,11 +29,27 @@
   // Escape, drop stray markdown emphasis, keep line breaks.
   const fmt = (s) => esc(s.replace(/\*\*(.+?)\*\*/g, "$1")).replace(/\n/g, "<br>");
 
+  /** Blank lines split paragraphs; runs of "- " or "• " lines become a real list. */
   function paragraphs(html) {
-    return html
-      .split(/(?:<br>){2,}/)
-      .map((p) => `<p>${p}</p>`)
-      .join("");
+    let out = "";
+    for (const block of html.split(/(?:<br>){2,}/)) {
+      let text = [];
+      let items = [];
+      const flush = () => {
+        if (text.length) out += `<p>${text.join("<br>")}</p>`;
+        if (items.length) out += `<ul class="points">${items.map((i) => `<li>${i}</li>`).join("")}</ul>`;
+        text = [];
+        items = [];
+      };
+      for (const line of block.split("<br>")) {
+        const item = /^\s*[-•]\s+(.*)$/.exec(line);
+        if (item ? text.length : items.length) flush();
+        if (item) items.push(item[1]);
+        else text.push(line);
+      }
+      flush();
+    }
+    return out;
   }
 
   /**
@@ -46,11 +62,13 @@
     const marks = new Map(); // end offset -> Set<source id>
     for (const c of citations || []) {
       if (typeof c.end !== "number" || c.end > answer.length) continue;
+      // A span may end after a line break; its marker belongs to the text before it.
+      const end = answer.slice(0, c.end).trimEnd().length;
       for (const s of c.sources || []) {
         if (!numbers.has(s.id)) numbers.set(s.id, numbers.size + 1);
         titles.set(s.id, s.title);
-        if (!marks.has(c.end)) marks.set(c.end, new Set());
-        marks.get(c.end).add(s.id);
+        if (!marks.has(end)) marks.set(end, new Set());
+        marks.get(end).add(s.id);
       }
     }
 
@@ -58,8 +76,11 @@
     let cursor = 0;
     const ends = [...marks.keys()].sort((a, b) => a - b);
     for (const end of ends) {
-      html += fmt(answer.slice(cursor, end));
-      cursor = end;
+      // Keep the markers on the same line as the character before them and any punctuation after.
+      const last = /[^\s*]$/u.exec(answer.slice(cursor, end))?.[0] ?? "";
+      const next = /^[，。、；：！？）,.;:!?)]/.exec(answer.slice(end))?.[0] ?? "";
+      html += `${fmt(answer.slice(cursor, end - last.length))}<span class="keep">${fmt(last)}`;
+      cursor = marks.has(end + next.length) ? end : end + next.length;
       const ids = [...marks.get(end)].sort((a, b) => numbers.get(a) - numbers.get(b));
       html += ids
         .map((id) => {
@@ -68,6 +89,7 @@
           return `<button type="button" class="cite" aria-expanded="false" aria-label="Source ${n}: ${t}">${n}<span class="tip" role="tooltip">${t}</span></button>`;
         })
         .join("");
+      html += `${fmt(answer.slice(end, cursor))}</span>`;
     }
     html += fmt(answer.slice(cursor));
 

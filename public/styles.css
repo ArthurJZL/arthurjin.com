@@ -313,7 +313,12 @@ h1 {
   font: 600 0.82rem/1.95 var(--mono);
 }
 .msg p { margin: 0; }
-.msg p + p { margin-top: 0.6em; }
+.msg p + p, .msg .points + p { margin-top: 0.6em; }
+.msg .points { margin: 0.35em 0 0; padding: 0; list-style: none; }
+.msg .points li { position: relative; padding-left: 1.1em; }
+.msg .points li + li { margin-top: 0.25em; }
+.msg .points li::before { content: "–"; position: absolute; left: 0; color: var(--faint); }
+.msg .keep { white-space: nowrap; }
 .msg.user { color: var(--text); font-weight: 500; }
 .msg.user::before { content: ">"; color: var(--accent); }
 .msg.bot { color: var(--text); }
